@@ -87,7 +87,7 @@ export const caption = (text: string, t0: number, t1?: number) => frame(t0, () =
 /** A stage element: `kind` from stage.tsx, its progress over [t0, t1], shown from t0 until `until` (default: the end). */
 export const stage = (kind: string, t0: number, t1: number, settings: Record<string, unknown> = {}, until?: number) => frame(t0, () => (f, t) => {
   const opacity = fade(t, t0, until, 0.35, 0.35)
-  if (opacity > 0) f.stage.push({ kind, p: prog(t, t0, t1, (settings.ease as EasingName) ?? 'inOut'), opacity, ...settings })
+  if (opacity > 0) f.stage.push({ kind, p: prog(t, t0, t1, (settings.ease as EasingName) ?? 'inOut'), opacity, t, ...settings })
 })
 /** Fade the room back behind the stage. */
 export const dim = (t0: number, t1?: number, level = 1) => frame(t0, () => (f, t) => { f.dim = Math.max(f.dim, level * fade(t, t0, t1, 0.6, 0.6)) })

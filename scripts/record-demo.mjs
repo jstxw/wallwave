@@ -59,7 +59,7 @@ async function open(demo, theme) {
   // project meanwhile neither reload the page nor change it halfway through.
   await page.routeWebSocket(/./, () => {})
   await page.addInitScript(t => localStorage.setItem('wallwave-theme', t), theme)
-  await page.goto(`http://127.0.0.1:${port}/?demo=${encodeURIComponent(demo)}&capture=1&intro=off${args.tag === 'off' ? '&tag=off' : ''}`)
+  await page.goto(`http://127.0.0.1:${port}/?demo=${encodeURIComponent(demo)}&capture=1&intro=off${args.tag === 'off' ? '&tag=off' : ''}${args.speed ? `&speed=${encodeURIComponent(args.speed)}` : ''}`)
   page.on('framenavigated', frame => { if (frame === page.mainFrame()) console.error('The page reloaded while recording; the result may be wrong.') })
   // The app starts the sequence by itself (?demo=…); wait for it and for the Scene's frame-by-frame hook.
   await page.waitForFunction(() => window.__wallwaveDemo?.state.active && window.__wallwaveDemo.state.advance, null, { timeout: 60_000 })

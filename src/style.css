@@ -289,6 +289,10 @@ input[type="number"]:focus-visible { outline: 2px solid var(--accent); outline-o
   display: flex; align-items: center; gap: 8px;
 }
 .view-help { display: inline-flex; }
+/* "Reset view" only shows once the camera has moved; hidden = not visible, focusable or clickable. */
+.reset-view { display: inline-flex; transition: opacity .2s ease, transform .2s ease, visibility 0s linear 0s; }
+.reset-view[data-hidden] { opacity: 0; transform: scale(.85); visibility: hidden; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
 
 /* Playback for the whole simulation: bottom centre of the window. */
 .playback {

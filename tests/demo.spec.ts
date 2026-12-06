@@ -73,11 +73,16 @@ test('interactive scene and all controls', async ({ page }) => {
   const viewport = page.locator('canvas[data-glisse-backdrop]')
   const bounds = await viewport.boundingBox()
   if (!bounds) throw Error('Missing scene bounds')
+  // "Reset view" only shows once the camera has moved away from its default framing.
+  const resetView = page.getByRole('button', { name: 'Reset camera', exact: true })
+  await expect(resetView).toBeHidden()
   await page.mouse.move(bounds.x + bounds.width * 0.4, bounds.y + bounds.height / 2)
   await page.mouse.down(); await page.mouse.move(bounds.x + bounds.width * 0.4 + 90, bounds.y + bounds.height / 2 + 20, { steps: 8 }); await page.mouse.up()
   await page.mouse.wheel(0, 100)
   await page.mouse.down({ button: 'right' }); await page.mouse.move(bounds.x + bounds.width * 0.4 + 30, bounds.y + bounds.height / 2 + 10, { steps: 5 }); await page.mouse.up({ button: 'right' })
-  await page.getByRole('button', { name: 'Reset camera', exact: true }).click()
+  await expect(resetView).toBeVisible()
+  await resetView.click()
+  await expect(resetView).toBeHidden()
 
   const downloadEvent = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export', exact: true }).click()

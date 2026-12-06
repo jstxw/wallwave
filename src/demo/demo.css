@@ -130,3 +130,31 @@
 .demo-svg .grid { stroke: var(--border); stroke-width: 1; }
 .demo-svg .baseline { fill: none; stroke: var(--text-2); stroke-width: 2.5; stroke-dasharray: 10 8; }
 .demo-svg .node { fill: var(--surface-solid); stroke: var(--accent); stroke-width: 3; }
+
+/* Slides: headings, and training budgets as bars over epochs ('mae' segments: no labels, in the accent). */
+.demo-svg .heading { font-size: 34px; font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.demo-svg .seg { fill: var(--surface-solid); stroke: var(--border-strong); stroke-width: 1.5; }
+.demo-svg .seg.mae { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.demo-svg .seg-text { font-size: 20px; font-weight: var(--weight-medium); }
+.demo-svg .seg-text.mae { fill: var(--accent); font-weight: var(--weight-semibold); }
+.demo-svg .subheading { font-size: 26px; font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.demo-svg .pill { fill: var(--surface-solid); stroke: var(--border-strong); stroke-width: 1.5; }
+.demo-svg .pill-text { font-size: 20px; font-weight: var(--weight-medium); }
+
+/* Trained on labels only vs pretrained: the Results page's colours (grey and the accent blue). */
+.demo-svg .rc-scratch { fill: var(--text-3); }
+.demo-svg .rc-pre { fill: var(--accent); }
+.demo-svg .rc-study { fill: none; stroke: var(--text-3); stroke-width: 2; }
+.demo-svg .rc-value { font-size: 24px; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--bg); stroke-width: 8px; stroke-linejoin: round; }
+.demo-svg .rc-value.big { font-size: 32px; }
+.demo-svg .rc-change { font-size: 19px; font-weight: var(--weight-medium); fill: var(--text-2); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--bg); stroke-width: 8px; stroke-linejoin: round; }
+
+/* The through-wall trial (wall-trial): rooms seen from above, the wall, the three objects, the signal path and traces. */
+.demo-svg .room { fill: var(--surface-sunken); stroke: var(--border); stroke-width: 1; }
+.demo-svg .room-wall { stroke: var(--wall); stroke-width: 8; stroke-linecap: round; }
+.demo-svg .room-dot.tx { fill: var(--tx); }
+.demo-svg .room-dot.rx { fill: var(--rx); }
+.demo-svg .room-dot.person { fill: var(--person); }
+.demo-svg .trial-path { fill: none; stroke: var(--text-2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.demo-svg .trial-path.weak { stroke: var(--text-3); stroke-width: 2; stroke-dasharray: 6 8; }
+.demo-svg .trial-wave { fill: none; stroke: var(--bar); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

@@ -1,4 +1,5 @@
 import { Component, lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCameraMoved } from './ui/view'
 import { Button } from 'glisse'
 import { Focus } from 'lucide-react'
 import InfoTip from './ui/InfoTip'
@@ -36,11 +37,14 @@ class SceneBoundary extends Component<{ children: ReactNode }, { error: boolean 
 
 /** Bottom right of the room: how to move around, and "reset view". */
 const ViewTools = memo(function ViewTools({ onResetCamera }: { onResetCamera: () => void }) {
+  const moved = useCameraMoved()
   return <div className="view-tools" data-intro-children="">
     <span className="view-help">
       <InfoTip label="How to move around">Drag to turn, right-drag to pan, scroll to zoom. One grid square is 0.5 m.</InfoTip>
     </span>
-    <Spec><Button size="md" icon={<Focus/>} aria-label="Reset camera" title="Reset view" onClick={onResetCamera}/></Spec>
+    <span className="reset-view" data-hidden={moved ? undefined : ''}>
+      <Spec><Button size="md" icon={<Focus/>} aria-label="Reset camera" title="Reset view" onClick={onResetCamera}/></Spec>
+    </span>
   </div>
 })
 

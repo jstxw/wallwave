@@ -77,6 +77,8 @@ export interface DirectorOptions {
   capture?: boolean
   /** Show the sequences' tags (false with ?tag=off). */
   tags?: boolean
+  /** Playback speed: 2 plays twice as fast, 0.5 half as fast (?speed=). Clamped to 0.1–8. */
+  rate?: number
   aspect?: () => number
   now?: () => number
   requestFrame?: (callback: (now: number) => void) => number
@@ -116,6 +118,7 @@ const shape = (f: DemoFrame) => [f.callout?.text, f.callout?.anchor, f.strip?.an
 
 export function createDirector(options: DirectorOptions): Director {
   const now = options.now ?? (() => performance.now())
+  const rate = Math.min(8, Math.max(0.1, options.rate ?? 1))
   const requestFrame = options.requestFrame ?? (cb => requestAnimationFrame(cb))
   const cancelFrame = options.cancelFrame ?? (id => cancelAnimationFrame(id))
   const commit = options.commit ?? (change => change())
@@ -149,7 +152,7 @@ export function createDirector(options: DirectorOptions): Director {
 
   const tick = (stamp: number) => {
     if (!live || !sequence) return
-    t = Math.max(0, (stamp - startedAt) / 1000)
+    t = Math.max(0, (stamp - startedAt) / 1000 * rate)
     apply()
     frame = requestFrame(tick)
   }
@@ -182,15 +185,15 @@ export function createDirector(options: DirectorOptions): Director {
       if (!sequence) return
       t = Math.max(0, time)
       apply()
-      if (live) startedAt = now() - t * 1000
+      if (live) startedAt = now() - t * 1000 / rate
     },
     step(dt) {
       if (!sequence) return
       stopLoop()
-      t = Math.max(0, t + dt)
+      t = Math.max(0, t + dt * rate)
       apply()
     },
-    duration: id => build(id).duration,
+    duration: id => build(id).duration / rate, // wall-clock seconds at this speed
     time: () => t,
     playing: () => sequence?.name ?? null,
     ended: () => !!sequence && t >= sequence.duration,

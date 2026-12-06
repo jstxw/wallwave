@@ -164,3 +164,170 @@ export const roadmap = defineSequence({
     stage('steps', 8.6, 10.8, { x: 360, y: 560, w: 1200, steps: ['Pretraining', 'Gestures', 'Held-out room', 'Adaptation', 'Deployment'] }),
   ],
 })
+
+/**
+ * Trained on labels only vs pretrained, from public/results/benchmark.json (runs.scratch / runs.pretrained), cued to
+ * the narration: the four conditions, the "always guessing walking" line, the pretrained bars beside them, seated
+ * breathing with new people, and how much data the pretraining used. Real data: no tag.
+ */
+const CONDITIONS = ['Familiar rooms', 'New people', 'New rooms', 'New devices']
+const scratchBar = (i: number, t0: number, t1: number) => stage('rc-bar', t0, t1, { run: 'scratch', i, labels: CONDITIONS, slide: [5.2, 5.8] })
+const pretrainedBar = (i: number, t0: number) => stage('rc-bar', t0, t0 + 1, { run: 'pretrained', i })
+// Snappy by default (16 s). For narration pacing, slow it down: ?speed=0.35 (≈46 s).
+export const resultsCompare = defineSequence({
+  name: 'results-compare', duration: 16, room: false,
+  beats: [
+    dim(0), stage('rc-axes', 0.1, 0.6),
+    scratchBar(0, 0.4, 1.4), scratchBar(1, 1.0, 2.0), scratchBar(2, 1.6, 2.6), scratchBar(3, 2.2, 3.2),
+    stage('rc-baseline', 3.4, 4.6),
+    stage('rc-legend', 5.2, 5.6),
+    pretrainedBar(0, 5.8), pretrainedBar(1, 6.4), pretrainedBar(3, 7.0), pretrainedBar(2, 7.6),
+    stage('rc-breathing', 9.2, 10.4),
+    // The published study's size is not in benchmark.json (its notes say "millions"); it comes from the narration.
+    stage('rc-scale', 11.4, 12.6, { study: 1.3e6, studyLabel: '1.3 million' }),
+  ],
+})
+
+/**
+ * The planned system, as one diagram: Wi-Fi hardware → signal processing → foundation model → real-time gesture
+ * recognition, with a recalibration loop back into the model when accuracy drops in a new room. A plan: no tag.
+ */
+const SYS = { y: 380, w: 320, h: 170, xs: [155, 585, 1015, 1445] }
+const sysBox = (i: number, t0: number, text: string, lines: string[], accent = false) =>
+  stage('box', t0, t0 + 0.5, { x: SYS.xs[i], y: SYS.y, w: SYS.w, h: SYS.h, text, lines, accent })
+const sysArrow = (i: number, t0: number) =>
+  stage('arrow', t0, t0 + 0.3, { from: [SYS.xs[i] + SYS.w + 10, SYS.y + SYS.h / 2], to: [SYS.xs[i + 1] - 10, SYS.y + SYS.h / 2] })
+const mid = (i: number) => SYS.xs[i] + SYS.w / 2
+export const system = defineSequence({
+  name: 'system', duration: 9, room: false,
+  beats: [
+    dim(0), // opaque: usable as a slide
+    sysBox(0, 0.2, 'Wi-Fi hardware', ['Router and CSI receiver,', 'through a wall']),
+    sysArrow(0, 0.8),
+    sysBox(1, 1.0, 'Signal processing', ['Clean, align and', 'window the signal']),
+    sysArrow(1, 1.6),
+    sysBox(2, 1.8, 'Foundation model', ['Pretrained on', 'unlabeled Wi-Fi'], true),
+    sysArrow(2, 2.4),
+    sysBox(3, 2.6, 'Gesture recognition', ['Real time,', 'four gestures']),
+    stage('loop', 3.8, 5, { points: [[mid(3), SYS.y + SYS.h + 10], [mid(3), 700], [mid(2), 700], [mid(2), SYS.y + SYS.h + 12]] }),
+    stage('badge', 4.6, 5, { text: 'Recalibrate with a few examples', x: (mid(2) + mid(3)) / 2, y: 756 }), // under the loop line
+    caption('When accuracy drops in a new room, a few examples update the model', 4.4),
+  ],
+})
+
+/**
+ * Info slide for the two ML experiments: what MAE pretraining does (hide half of each clip, fill it back in, no
+ * labels), then both runs as 30-epoch budgets: from scratch (all with labels) vs 10 epochs of MAE + 20 with labels.
+ * A diagram: no tag.
+ */
+const MAE_IN = { x: 180, y: 250, w: 500, h: 220 }, MAE_OUT = { x: 1240, y: 250, w: 500, h: 220 }
+const BUDGET = { lx: 180, x: 560, w: 1180, h: 64, total: 30, ease: 'linear' }
+const WITH_LABELS = 'With labels: learn the 5 activities'
+export const experiments = defineSequence({
+  name: 'experiments', duration: 12.5, room: false,
+  beats: [
+    dim(0), // opaque: usable as a slide
+    stage('heading', 0.2, 0.7, { x: 180, y: 150, text: 'MAE pretraining (masked autoencoder)', lines: ['Hide half of each 5-second clip and train the model to fill it back in. It needs no labels.'] }),
+    stage('matrix', 0.6, 1.4, { box: MAE_IN, label: 'Half hidden' }),
+    stage('mask', 1.6, 2.6, { box: MAE_IN }),
+    stage('arrow', 2.7, 3.0, { from: [MAE_IN.x + MAE_IN.w + 20, 360], to: [770, 360] }),
+    stage('box', 2.8, 3.3, { x: 780, y: 306, w: 360, h: 108, text: 'Time-step Transformer', lines: ['same model in both experiments'] }),
+    stage('arrow', 3.3, 3.6, { from: [1160, 360], to: [MAE_OUT.x - 10, 360] }),
+    stage('matrix', 3.5, 4.3, { box: MAE_OUT, label: 'Filled back in' }),
+    stage('mask', 3.5, 4.3, { box: MAE_OUT, fill: [4.6, 5.8] }), // hidden spans, then filled in by the same item
+    stage('heading', 6.1, 6.6, { x: 180, y: 615, text: 'Two experiments' }),
+    stage('epochs', 6.5, 7.9, { ...BUDGET, y: 660, label: 'Trained from scratch', chip: 'scratch', segments: [{ to: 30, text: WITH_LABELS }] }),
+    stage('ticks', 6.5, 7.0, { x: BUDGET.x, y: 850, w: BUDGET.w, total: 30, step: 10, unit: 'epochs' }),
+    stage('epochs', 8.1, 9.9, { ...BUDGET, y: 760, label: 'Pretrained with MAE', chip: 'pre', segments: [{ to: 10, text: 'No labels: fill in the gaps', mae: true }, { to: 30, text: WITH_LABELS }] }),
+    caption('Same model, same labelled data, same 30 epochs', 10.2),
+  ],
+})
+
+/**
+ * Info slide for the benchmark: CSI-Bench's four test sets (the three new conditions are our question), the five
+ * activities we scoped to, the tools and why, and the move to Widar3.0 for gestures. A diagram: no tag.
+ */
+const SPLIT_W = 375, SPLIT_STEP = 395, colX = (i: number) => 180 + i * SPLIT_STEP
+const TOOLS: [string, string][] = [
+  ['PyTorch', "CSI-Bench's training pipeline"], ['Kaggle', 'free GPUs, dataset already hosted'],
+  ['Weights & Biases', 'tracks every run'], ['GitHub', 'all our code'],
+]
+export const benchmark = defineSequence({
+  name: 'benchmark', duration: 12, room: false,
+  beats: [
+    dim(0), // opaque: usable as a slide
+    stage('heading', 0.2, 0.7, { x: 180, y: 140, text: 'CSI-Bench: our benchmark', lines: ['Real recorded Wi-Fi, with labels and separate tests for new conditions'] }),
+    ...CONDITIONS.map((text, i) => stage('box', 0.8 + i * 0.4, 1.25 + i * 0.4, { x: colX(i), y: 230, w: SPLIT_W, h: 88, text, accent: i > 0 })),
+    // A bracket under the three new conditions, with the badge beneath its middle.
+    stage('loop', 2.5, 3.0, { head: false, points: [[colX(1) + SPLIT_W / 2, 330], [colX(1) + SPLIT_W / 2, 352], [colX(3) + SPLIT_W / 2, 352], [colX(3) + SPLIT_W / 2, 330]] }),
+    stage('badge', 2.8, 3.2, { text: 'our question', x: colX(2) + SPLIT_W / 2, y: 396 }),
+    stage('heading', 3.4, 3.8, { x: 180, y: 499, text: 'Scoped to 5 activities', size: 'small' }),
+    stage('pills', 3.6, 5.0, { x: 520, y: 490, items: ['Walking', 'Running', 'Jumping', 'Waving', 'Seated breathing'], ease: 'linear' }),
+    stage('heading', 5.6, 6.0, { x: 180, y: 600, text: 'Tools, and why', size: 'small' }),
+    ...TOOLS.map(([text, why], i) => stage('box', 5.8 + i * 0.4, 6.25 + i * 0.4, { x: colX(i), y: 630, w: SPLIT_W, h: 110, text, lines: [why] })),
+    stage('box', 8.0, 8.5, { x: 180, y: 810, w: 700, h: 110, text: 'MVP: CSI-Bench', lines: ['5 activities, no gesture task'] }),
+    stage('arrow', 8.5, 8.8, { from: [900, 865], to: [1020, 865] }),
+    stage('box', 8.7, 9.2, { x: 1040, y: 810, w: 700, h: 110, text: 'Full project: Widar3.0', lines: ['hand gestures, plus our own recordings'], accent: true }),
+  ],
+})
+
+/**
+ * Info slide for the 8-month plan: data collection runs the whole time, alongside four 2-month phases, and the team.
+ * A plan: no tag.
+ */
+const MONTHS = { x: 180, w: 1560 }, phaseX = (i: number) => MONTHS.x + i * MONTHS.w / 4 + 4, PHASE_W = MONTHS.w / 4 - 8
+const PHASES: [string, string[]][] = [
+  ['Months 1–2', ['Capture rig and', 'labelling tool']],
+  ['Months 3–4', ['Pretraining experiments,', 'one lever at a time']],
+  ['Months 5–6', ['Four gestures, through', 'walls, in new rooms']],
+  ['Months 7–8', ['Real-time system and setup', 'app, tested against', 'background activity']],
+]
+const ROLES: [string, string][] = [
+  ['ML researcher', 'pretraining and adaptation'], ['Data and hardware engineer', 'capture and labels'],
+  ['Full-stack engineer', 'app and simulator'], ['TPMs (us)', 'evaluation and coordination'],
+]
+export const eightMonths = defineSequence({
+  name: 'eight-months', duration: 11.5, room: false,
+  beats: [
+    dim(0), // opaque: usable as a slide
+    stage('heading', 0.2, 0.7, { x: 180, y: 140, text: '8 months' }),
+    stage('ticks', 0.6, 1.1, { x: MONTHS.x, y: 215, w: MONTHS.w, total: 8, step: 1, cells: true, prefix: 'Month ' }),
+    stage('epochs', 1.0, 2.8, { x: MONTHS.x, y: 280, w: MONTHS.w, h: 64, total: 8, ease: 'linear', segments: [{ to: 8, text: 'Data collection, all 8 months: more rooms, devices and people', mae: true }] }),
+    ...PHASES.map(([text, lines], i) => stage('box', 3.0 + i * 0.7, 3.5 + i * 0.7, { x: phaseX(i), y: 376, w: PHASE_W, h: 156, text, lines })),
+    stage('heading', 6.3, 6.8, { x: 180, y: 652, text: 'The team', size: 'small' }),
+    ...ROLES.map(([text, role], i) => stage('box', 6.6 + i * 0.4, 7.05 + i * 0.4, { x: phaseX(i), y: 682, w: PHASE_W, h: 110, text, lines: [role], accent: i === 3 })),
+  ],
+})
+
+/** The real project's data pipeline: five layers, from the radios to storage. A plan: no tag. */
+const LAYER_X = (i: number) => 180 + i * 320
+const LAYERS: [string, string[]][] = [
+  ['Sensing', ['router sends,', 'Wi-Fi card receives']], ['Hardware access', ['driver and CSI tool']],
+  ['Recording', ['Python logs person,', 'room and gesture']], ['Processing', ['clean, rescale,', 'cut into clips']],
+  ['Storage', ['HDF5 signals,', 'Parquet labels']],
+]
+export const pipeline = defineSequence({
+  name: 'pipeline', duration: 9, room: false,
+  beats: [
+    dim(0), // opaque: usable as a slide
+    stage('heading', 0.2, 0.7, { x: 180, y: 445, text: "How we'll collect our own data" }),
+    ...LAYERS.map(([text, lines], i) => stage('box', 0.8 + i * 0.6, 1.3 + i * 0.6, { x: LAYER_X(i), y: 500, w: 280, h: 140, text, lines })),
+    ...[0, 1, 2, 3].map(i => stage('arrow', 1.3 + i * 0.6, 1.5 + i * 0.6, { from: [LAYER_X(i) + 286, 570], to: [LAYER_X(i + 1) - 6, 570] })),
+  ],
+})
+
+/**
+ * The first hardware trial, in four steps: same room; the person next door with the radios kept in place (the path
+ * through the wall is much weaker); check the same gesture gives the same change; then a new pair of rooms. A plan: no tag.
+ */
+const TRIAL = { y: 300, w: 367, h: 440 }, trialX = (i: number) => 180 + i * 397
+const TRIAL_STEPS = ['1 · Same room', '2 · Next door', '3 · Check it repeats', '4 · New pair of rooms']
+export const wallTrial = defineSequence({
+  name: 'wall-trial', duration: 12, room: false,
+  beats: [
+    dim(0), // opaque: usable as a slide
+    stage('heading', 0.2, 0.7, { x: 180, y: 220, text: 'The first hardware trial' }),
+    ...TRIAL_STEPS.map((text, i) => stage('trial', 0.8 + i * 2.1, 2.6 + i * 2.1, { x: trialX(i), y: TRIAL.y, w: TRIAL.w, h: TRIAL.h, text, step: i + 1, ease: 'linear' })),
+    caption('Radios stay put; only the person moves', 9.6),
+  ],
+})

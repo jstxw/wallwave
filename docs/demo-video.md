@@ -4,8 +4,13 @@ wallwave can play short scripted scenes for a video. Scenes that show recognitio
 animations (the app does not recognise gestures from the Wi-Fi signal) and carry a small "Concept animation" tag. The
 signal strip is computed from the scene and says "Simulated from the scene". `?tag=off` hides both.
 
-In video order: `paths-converge`, `csi-strip`, `raise-hand`, `room-shift`, `mae`, `tokens-vs-patches`, `results`
-(the real numbers from `public/results/benchmark.json`), `transformer`, `wave`, `adapt`, `tour`, `roadmap`.
+In video order: `paths-converge`, `csi-strip`, `raise-hand`, `room-shift`, `mae`, `pipeline` (a slide: the five data layers),
+`wall-trial` (a slide: same room, next door, check it repeats, a new pair of rooms),
+`tokens-vs-patches`, `results`,
+`benchmark` (a slide: CSI-Bench's test sets, the 5 activities, the tools and why, and the move to Widar3.0),
+`experiments` (a slide: what MAE pretraining is, and the two runs' 30-epoch budgets), `results-compare` (the real
+numbers from `public/results/benchmark.json`), `transformer`, `wave`, `adapt`, `tour`, `roadmap`, `system`,
+`eight-months` (a slide: the 8-month plan, with data collection throughout, and the team).
 
 ## Play one
 

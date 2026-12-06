@@ -17,6 +17,7 @@ import { PathLine } from './scene/PathLine'
 import { HoverLens } from './scene/HoverLens'
 import { fieldUniforms } from './scene/uniforms'
 import { demoState, useDemo } from './demo/store'
+import { setCameraMoved } from './ui/view'
 import DemoCallout from './demo/DemoCallout'
 import DemoScene3D from './demo/DemoScene3D'
 
@@ -83,12 +84,32 @@ function Camera({ reset, config }: { reset: number; config: SceneConfig }) {
   const { camera, size, invalidate } = useThree()
   const fitInputs = useRef(config)
   fitInputs.current = config
+  const home = useRef({ position: new Vector3(), target: new Vector3() })
   useEffect(() => {
+    // Drop leftover drag momentum first, so the reset view doesn't drift (and re-show "Reset view") afterwards.
+    const orbit = controls.current
+    if (orbit) { const damping = orbit.enableDamping; orbit.enableDamping = false; orbit.update(); orbit.enableDamping = damping }
     const fit = fitView(fitInputs.current, size.width / size.height)
     if (fit) { camera.position.copy(fit.position); controls.current?.target.copy(fit.target) }
     else { camera.position.set(10, 8.5, 12).multiplyScalar(Math.max(1, 1.2 / (size.width / size.height))); controls.current?.target.set(-0.2, 0.6, 0) }
-    controls.current?.update(); invalidate()
+    controls.current?.update()
+    home.current.position.copy(camera.position)
+    if (controls.current) home.current.target.copy(controls.current.target)
+    setCameraMoved(false)
+    invalidate()
   }, [reset, camera, size.width, size.height, invalidate, config.preset])
+  // Show "Reset view" only once the user has orbited, panned or zoomed away from that framing.
+  useEffect(() => {
+    const orbit = controls.current
+    if (!orbit) return
+    const check = () => {
+      if (demoState.active) return
+      const h = home.current
+      setCameraMoved(camera.position.distanceTo(h.position) > 0.08 || orbit.target.distanceTo(h.target) > 0.08)
+    }
+    orbit.addEventListener('change', check)
+    return () => orbit.removeEventListener('change', check)
+  }, [camera])
   // Scripted sequences place the camera exactly (orbit controls off). The user's view is saved when a sequence starts
   // and put back when it ends.
   const saved = useRef({ active: false, position: new Vector3(), target: new Vector3() })

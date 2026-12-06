@@ -158,3 +158,31 @@ test('director: in capture mode time moves only when stepped, and the same t giv
   assert.deepEqual(demoState.camera, once)
   director.stop()
 })
+
+test('results-compare: cues in narration order, numbers from benchmark.json', async () => {
+  const { resultsCompare } = await import('./demo/sequences')
+  const { readFileSync } = await import('node:fs')
+  const s = resultsCompare(wide), kinds = (t: number) => s.evaluate(t).stage.map(i => `${i.kind}${i.run ? `:${i.run}:${i.i}` : ''}`)
+  assert.deepEqual(kinds(0.5), ['rc-axes', 'rc-bar:scratch:0'])
+  assert.ok(kinds(4.8).includes('rc-baseline') && !kinds(4.8).some(k => k.startsWith('rc-bar:pretrained')))
+  assert.ok(kinds(9).filter(k => k.startsWith('rc-bar:pretrained')).length === 4 && !kinds(9).includes('rc-breathing'))
+  assert.ok(kinds(16).includes('rc-breathing') && kinds(16).includes('rc-scale') && s.tag === null)
+  const runs = JSON.parse(readFileSync('public/results/benchmark.json', 'utf8')).runs
+  const acc = (run: string, id: string) => runs[run].splits.find((x: { id: string }) => x.id === id).accuracy * 100
+  const change = (id: string) => (acc('pretrained', id) - acc('scratch', id)).toFixed(1)
+  assert.deepEqual(['test', 'test_cross_user', 'test_cross_env', 'test_cross_device'].map(change), ['-0.3', '4.1', '-2.1', '1.5'])
+  const breathing = (run: string) => Math.round(runs[run].splits.find((x: { id: string }) => x.id === 'test_cross_user').activities.find((a: { id: string }) => a.id === 'seated-breathing').recall * 100)
+  assert.deepEqual([breathing('scratch'), breathing('pretrained')], [25, 44])
+  assert.equal(Math.round(runs.pretrained.pretraining.windows / 1000), 21)
+})
+
+test('playback speed scales time and duration (?speed=)', async () => {
+  const { resultsCompare } = await import('./demo/sequences')
+  const fast = createDirector({ sequences: { 'results-compare': resultsCompare }, capture: true, tags: false, aspect: () => 16 / 9, rate: 2, ...fakeFrames() })
+  assert.equal(fast.duration('results-compare'), 8)
+  fast.play('results-compare'); fast.step(1)
+  assert.equal(fast.time(), 2)
+  fast.stop()
+  const clamped = createDirector({ sequences: { 'results-compare': resultsCompare }, capture: true, aspect: () => 16 / 9, rate: 100, ...fakeFrames() })
+  assert.equal(clamped.duration('results-compare'), 2)
+})
