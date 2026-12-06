@@ -1,0 +1,39 @@
+{
+    "best_val_accuracy": 0.8537274505542274,
+    "best_val_loss": 0.37900628866876784,
+    "best_experiment_id": "params_dc85e2a6a2",
+    "best_experiment_params": {
+        "model": "transformer",
+        "task": "HumanActivityRecognition",
+        "task_name": "HumanActivityRecognition",
+        "seed": 42,
+        "num_classes": 5,
+        "batch_size": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 1e-05,
+        "epochs": 20,
+        "warmup_epochs": 2,
+        "patience": 15,
+        "win_len": 500,
+        "feature_size": 232,
+        "test_splits": [
+            "test_id",
+            "test_cross_device",
+            "test_cross_env",
+            "test_cross_user"
+        ]
+    },
+    "best_test_accuracies": {
+        "test": 0.848761408083442,
+        "test_cross_device": 0.32634202055861283,
+        "test_cross_env": 0.32015037593984963,
+        "test_cross_user": 0.5153191840779585
+    },
+    "best_test_f1_scores": {
+        "test": 0.8458078092851626,
+        "test_cross_device": 0.3420961278889653,
+        "test_cross_env": 0.34793585272039274,
+        "test_cross_user": 0.4801954260573093
+    },
+    "timestamp": "2026-12-06 05:13:19"
+}

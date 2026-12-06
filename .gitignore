@@ -10,3 +10,6 @@ test-results/
 playwright-report/
 
 .pytest_cache/
+
+# Model weights from new runs stay out of git (kept on Kaggle and W&B). Already-tracked weights are unaffected.
+ml/runs/**/*.pt

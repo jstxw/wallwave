@@ -480,11 +480,991 @@
       "valAccuracy": 0.841556183438383
     }
   ],
+  "runs": {
+    "scratch": {
+      "id": "scratch",
+      "label": "From scratch",
+      "labeledEpochs": 30,
+      "pretrainingEpochs": 0,
+      "run": {
+        "seed": 42,
+        "epochs": 30,
+        "bestEpoch": 28,
+        "code": "CSI-Bench commit b1beac7",
+        "hardware": "Kaggle, 1x Tesla T4",
+        "experimentId": "params_6cdd2862e6",
+        "source": "ml/runs/har-transformer-scratch"
+      },
+      "config": {
+        "model": "transformer",
+        "task": "HumanActivityRecognition",
+        "task_name": "HumanActivityRecognition",
+        "seed": 42,
+        "num_classes": 5,
+        "batch_size": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 1e-05,
+        "epochs": 30,
+        "warmup_epochs": 2,
+        "patience": 15,
+        "win_len": 500,
+        "feature_size": 232,
+        "test_splits": [
+          "test_id",
+          "test_cross_device",
+          "test_cross_env",
+          "test_cross_user"
+        ]
+      },
+      "bestEpoch": 28,
+      "splits": [
+        {
+          "id": "test",
+          "label": "Seen conditions",
+          "accuracy": 0.8522381573229031,
+          "macroF1": 0.7862368389924951,
+          "weightedF1": 0.853793726379886,
+          "loss": 0.40331160846040437,
+          "samples": 4602,
+          "majorityBaseline": 0.5189048239895697,
+          "activities": [
+            {
+              "id": "walking",
+              "label": "Walking",
+              "recall": 0.9392797319932998,
+              "precision": 0.9512298558100085,
+              "f1": 0.9452170248630426,
+              "support": 2388,
+              "correct": 2243
+            },
+            {
+              "id": "running",
+              "label": "Running",
+              "recall": 0.7257799671592775,
+              "precision": 0.8125,
+              "f1": 0.766695576756288,
+              "support": 609,
+              "correct": 442
+            },
+            {
+              "id": "jumping",
+              "label": "Jumping",
+              "recall": 0.6550925925925926,
+              "precision": 0.5859213250517599,
+              "f1": 0.6185792349726776,
+              "support": 432,
+              "correct": 283
+            },
+            {
+              "id": "wavinghand",
+              "label": "Waving",
+              "recall": 0.8412438625204582,
+              "precision": 0.7280453257790368,
+              "f1": 0.7805618830675778,
+              "support": 611,
+              "correct": 514
+            },
+            {
+              "id": "seated-breathing",
+              "label": "Sitting, breathing",
+              "recall": 0.7829181494661922,
+              "precision": 0.8610567514677103,
+              "f1": 0.8201304753028891,
+              "support": 562,
+              "correct": 440
+            }
+          ],
+          "confusionMatrix": "/results/confusion_matrix_test.png"
+        },
+        {
+          "id": "test_cross_user",
+          "label": "New people",
+          "accuracy": 0.4738624163845074,
+          "macroF1": 0.3040751163661276,
+          "weightedF1": 0.45128159509132837,
+          "loss": 3.1401749132164927,
+          "samples": 12109,
+          "majorityBaseline": 0.5052440333636138,
+          "activities": [
+            {
+              "id": "walking",
+              "label": "Walking",
+              "recall": 0.7502451781627983,
+              "precision": 0.6305811237807392,
+              "f1": 0.6852280361274913,
+              "support": 6118,
+              "correct": 4590
+            },
+            {
+              "id": "running",
+              "label": "Running",
+              "recall": 0.1346938775510204,
+              "precision": 0.1768759571209801,
+              "f1": 0.1529294935451837,
+              "support": 1715,
+              "correct": 231
+            },
+            {
+              "id": "jumping",
+              "label": "Jumping",
+              "recall": 0.1464088397790055,
+              "precision": 0.16109422492401215,
+              "f1": 0.15340086830680175,
+              "support": 1086,
+              "correct": 159
+            },
+            {
+              "id": "wavinghand",
+              "label": "Waving",
+              "recall": 0.22082810539523212,
+              "precision": 0.31013215859030835,
+              "f1": 0.2579699523635031,
+              "support": 1594,
+              "correct": 352
+            },
+            {
+              "id": "seated-breathing",
+              "label": "Sitting, breathing",
+              "recall": 0.2543859649122807,
+              "precision": 0.289586305278174,
+              "f1": 0.27084723148765844,
+              "support": 1596,
+              "correct": 406
+            }
+          ],
+          "confusionMatrix": "/results/confusion_matrix_test_cross_user.png"
+        },
+        {
+          "id": "test_cross_env",
+          "label": "New rooms",
+          "accuracy": 0.341203007518797,
+          "macroF1": 0.21380359716664615,
+          "weightedF1": 0.3465213533290695,
+          "loss": 4.260609912011857,
+          "samples": 6650,
+          "majorityBaseline": 0.5133834586466165,
+          "activities": [
+            {
+              "id": "walking",
+              "label": "Walking",
+              "recall": 0.5076157000585823,
+              "precision": 0.604675505931612,
+              "f1": 0.5519108280254778,
+              "support": 3414,
+              "correct": 1733
+            },
+            {
+              "id": "running",
+              "label": "Running",
+              "recall": 0.3659976387249115,
+              "precision": 0.1561712846347607,
+              "f1": 0.2189265536723164,
+              "support": 847,
+              "correct": 310
+            },
+            {
+              "id": "jumping",
+              "label": "Jumping",
+              "recall": 0.13517665130568357,
+              "precision": 0.10161662817551963,
+              "f1": 0.11601845748187212,
+              "support": 651,
+              "correct": 88
+            },
+            {
+              "id": "wavinghand",
+              "label": "Waving",
+              "recall": 0.13325740318906606,
+              "precision": 0.14810126582278482,
+              "f1": 0.14028776978417265,
+              "support": 878,
+              "correct": 117
+            },
+            {
+              "id": "seated-breathing",
+              "label": "Sitting, breathing",
+              "recall": 0.02441860465116279,
+              "precision": 0.14685314685314685,
+              "f1": 0.04187437686939183,
+              "support": 860,
+              "correct": 21
+            }
+          ],
+          "confusionMatrix": "/results/confusion_matrix_test_cross_env.png"
+        },
+        {
+          "id": "test_cross_device",
+          "label": "New devices",
+          "accuracy": 0.3111826393936247,
+          "macroF1": 0.24945154931880195,
+          "weightedF1": 0.3290423262350662,
+          "loss": 4.363707879562267,
+          "samples": 9631,
+          "majorityBaseline": 0.508669920049839,
+          "activities": [
+            {
+              "id": "walking",
+              "label": "Walking",
+              "recall": 0.3604817309655032,
+              "precision": 0.594412655671491,
+              "f1": 0.4487928843710292,
+              "support": 4899,
+              "correct": 1766
+            },
+            {
+              "id": "running",
+              "label": "Running",
+              "recall": 0.13177710843373494,
+              "precision": 0.13977635782747605,
+              "f1": 0.13565891472868216,
+              "support": 1328,
+              "correct": 175
+            },
+            {
+              "id": "jumping",
+              "label": "Jumping",
+              "recall": 0.12471910112359551,
+              "precision": 0.10808179162609542,
+              "f1": 0.11580594679186229,
+              "support": 890,
+              "correct": 111
+            },
+            {
+              "id": "wavinghand",
+              "label": "Waving",
+              "recall": 0.27915726109857036,
+              "precision": 0.2623762376237624,
+              "f1": 0.27050674444039374,
+              "support": 1329,
+              "correct": 371
+            },
+            {
+              "id": "seated-breathing",
+              "label": "Sitting, breathing",
+              "recall": 0.48438818565400843,
+              "precision": 0.19346140883046847,
+              "f1": 0.2764932562620424,
+              "support": 1185,
+              "correct": 574
+            }
+          ],
+          "confusionMatrix": "/results/confusion_matrix_test_cross_device.png"
+        }
+      ],
+      "history": [
+        {
+          "epoch": 1,
+          "trainLoss": 1.6754342667553404,
+          "valLoss": 1.6755731730480812,
+          "trainAccuracy": 0.1048293205420761,
+          "valAccuracy": 0.09976092153879591
+        },
+        {
+          "epoch": 2,
+          "trainLoss": 1.4382040914400862,
+          "valLoss": 1.370504568333575,
+          "trainAccuracy": 0.4514040888557724,
+          "valAccuracy": 0.49771788741577916
+        },
+        {
+          "epoch": 3,
+          "trainLoss": 1.345591745073248,
+          "valLoss": 1.3443910194153217,
+          "trainAccuracy": 0.5099892888744004,
+          "valAccuracy": 0.49771788741577916
+        },
+        {
+          "epoch": 4,
+          "trainLoss": 1.3178697720885482,
+          "valLoss": 1.31009919802486,
+          "trainAccuracy": 0.5123643645508312,
+          "valAccuracy": 0.505324929363182
+        },
+        {
+          "epoch": 5,
+          "trainLoss": 1.2824351219861558,
+          "valLoss": 1.2653842537435753,
+          "trainAccuracy": 0.5210729753644111,
+          "valAccuracy": 0.5151054118669854
+        },
+        {
+          "epoch": 6,
+          "trainLoss": 1.2380881792442082,
+          "valLoss": 1.2230598388923508,
+          "trainAccuracy": 0.5349042984212732,
+          "valAccuracy": 0.5277113670941099
+        },
+        {
+          "epoch": 7,
+          "trainLoss": 1.1889042458869334,
+          "valLoss": 1.1767581059761187,
+          "trainAccuracy": 0.5498533041493969,
+          "valAccuracy": 0.5422734188219952
+        },
+        {
+          "epoch": 8,
+          "trainLoss": 1.1368300643236142,
+          "valLoss": 1.1118326435605228,
+          "trainAccuracy": 0.5699715922321055,
+          "valAccuracy": 0.5785698761138883
+        },
+        {
+          "epoch": 9,
+          "trainLoss": 1.0826350284023567,
+          "valLoss": 1.0552234763659698,
+          "trainAccuracy": 0.5872025334140548,
+          "valAccuracy": 0.6037817865681374
+        },
+        {
+          "epoch": 10,
+          "trainLoss": 1.0280126127772353,
+          "valLoss": 1.007121669212338,
+          "trainAccuracy": 0.6109998602896661,
+          "valAccuracy": 0.6046511627906976
+        },
+        {
+          "epoch": 11,
+          "trainLoss": 0.9833891460649381,
+          "valLoss": 0.9520753551840497,
+          "trainAccuracy": 0.6285567922507335,
+          "valAccuracy": 0.6429037165833514
+        },
+        {
+          "epoch": 12,
+          "trainLoss": 0.9411892942060318,
+          "valLoss": 0.9202958398009352,
+          "trainAccuracy": 0.6442974898710008,
+          "valAccuracy": 0.6592045207563573
+        },
+        {
+          "epoch": 13,
+          "trainLoss": 0.9041301238488536,
+          "valLoss": 0.9027464804092818,
+          "trainAccuracy": 0.6606435989382015,
+          "valAccuracy": 0.6592045207563573
+        },
+        {
+          "epoch": 14,
+          "trainLoss": 0.862739713247613,
+          "valLoss": 0.85341792789601,
+          "trainAccuracy": 0.6791319331253202,
+          "valAccuracy": 0.6809389263203651
+        },
+        {
+          "epoch": 15,
+          "trainLoss": 0.8271178669597076,
+          "valLoss": 0.8884549521798804,
+          "trainAccuracy": 0.6946397801890747,
+          "valAccuracy": 0.6609432732014779
+        },
+        {
+          "epoch": 16,
+          "trainLoss": 0.7887182594794607,
+          "valLoss": 0.8870233714489852,
+          "trainAccuracy": 0.7061425976808084,
+          "valAccuracy": 0.6581178004781569
+        },
+        {
+          "epoch": 17,
+          "trainLoss": 0.7536746182561848,
+          "valLoss": 0.7539941444782505,
+          "trainAccuracy": 0.7182508266194756,
+          "valAccuracy": 0.7207128885024995
+        },
+        {
+          "epoch": 18,
+          "trainLoss": 0.7199118488469921,
+          "valLoss": 0.6810889214801933,
+          "trainAccuracy": 0.7309178968937736,
+          "valAccuracy": 0.7435340143447077
+        },
+        {
+          "epoch": 19,
+          "trainLoss": 0.6808783831041437,
+          "valLoss": 0.6579503482825029,
+          "trainAccuracy": 0.7434918269454664,
+          "valAccuracy": 0.7522277765703108
+        },
+        {
+          "epoch": 20,
+          "trainLoss": 0.6514150075517646,
+          "valLoss": 0.6763066052872314,
+          "trainAccuracy": 0.7535975410981233,
+          "valAccuracy": 0.7467941751793088
+        },
+        {
+          "epoch": 21,
+          "trainLoss": 0.6165279272144133,
+          "valLoss": 0.6374471780528869,
+          "trainAccuracy": 0.7685931169375495,
+          "valAccuracy": 0.7509237122364704
+        },
+        {
+          "epoch": 22,
+          "trainLoss": 0.5736542653733249,
+          "valLoss": 0.6657708879917297,
+          "trainAccuracy": 0.7846132352256322,
+          "valAccuracy": 0.7374483807867854
+        },
+        {
+          "epoch": 23,
+          "trainLoss": 0.5534273089463413,
+          "valLoss": 0.5229220596947532,
+          "trainAccuracy": 0.7903879290271504,
+          "valAccuracy": 0.7987394044772875
+        },
+        {
+          "epoch": 24,
+          "trainLoss": 0.5310207319357907,
+          "valLoss": 0.5549554521818312,
+          "trainAccuracy": 0.7970474549434173,
+          "valAccuracy": 0.7843946968050424
+        },
+        {
+          "epoch": 25,
+          "trainLoss": 0.49924004324401966,
+          "valLoss": 0.47758678458768683,
+          "trainAccuracy": 0.8086899827690588,
+          "valAccuracy": 0.8235166268202565
+        },
+        {
+          "epoch": 26,
+          "trainLoss": 0.4712389744316833,
+          "valLoss": 0.47749132604553396,
+          "trainAccuracy": 0.8209379220416336,
+          "valAccuracy": 0.8093892632036513
+        },
+        {
+          "epoch": 27,
+          "trainLoss": 0.44079266193276906,
+          "valLoss": 0.4178448661698696,
+          "trainAccuracy": 0.8314627671960136,
+          "valAccuracy": 0.8352532058248207
+        },
+        {
+          "epoch": 28,
+          "trainLoss": 0.42314730963586833,
+          "valLoss": 0.40350921477631,
+          "trainAccuracy": 0.8395659665626601,
+          "valAccuracy": 0.8456857204955445
+        },
+        {
+          "epoch": 29,
+          "trainLoss": 0.4054011833541179,
+          "valLoss": 0.4761252008593878,
+          "trainAccuracy": 0.8464117729241373,
+          "valAccuracy": 0.8254727233210172
+        },
+        {
+          "epoch": 30,
+          "trainLoss": 0.3841986938112578,
+          "valLoss": 0.4341309128624282,
+          "trainAccuracy": 0.8523261770595632,
+          "valAccuracy": 0.841556183438383
+        }
+      ]
+    },
+    "pretrained": {
+      "id": "pretrained",
+      "label": "Pretrained",
+      "labeledEpochs": 20,
+      "pretrainingEpochs": 10,
+      "run": {
+        "seed": 42,
+        "epochs": 20,
+        "bestEpoch": 19,
+        "code": "CSI-Bench commit b1beac7",
+        "hardware": "Kaggle, 1x Tesla T4",
+        "experimentId": "params_dc85e2a6a2",
+        "source": "ml/runs/har-transformer-pretrained"
+      },
+      "config": {
+        "model": "transformer",
+        "task": "HumanActivityRecognition",
+        "task_name": "HumanActivityRecognition",
+        "seed": 42,
+        "num_classes": 5,
+        "batch_size": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 1e-05,
+        "epochs": 20,
+        "warmup_epochs": 2,
+        "patience": 15,
+        "win_len": 500,
+        "feature_size": 232,
+        "test_splits": [
+          "test_id",
+          "test_cross_device",
+          "test_cross_env",
+          "test_cross_user"
+        ]
+      },
+      "bestEpoch": 19,
+      "splits": [
+        {
+          "id": "test",
+          "label": "Seen conditions",
+          "accuracy": 0.848761408083442,
+          "macroF1": 0.766286348760669,
+          "weightedF1": 0.8458078092851626,
+          "loss": 0.41211774370194726,
+          "samples": 4602,
+          "majorityBaseline": 0.5189048239895697,
+          "activities": [
+            {
+              "id": "walking",
+              "label": "Walking",
+              "recall": 0.9430485762144054,
+              "precision": 0.9628046173578453,
+              "f1": 0.9528242013962344,
+              "support": 2388,
+              "correct": 2252
+            },
+            {
+              "id": "running",
+              "label": "Running",
+              "recall": 0.7717569786535303,
+              "precision": 0.8131487889273357,
+              "f1": 0.7919123841617524,
+              "support": 609,
+              "correct": 470
+            },
+            {
+              "id": "jumping",
+              "label": "Jumping",
+              "recall": 0.4513888888888889,
+              "precision": 0.7330827067669173,
+              "f1": 0.5587392550143266,
+              "support": 432,
+              "correct": 195
+            },
+            {
+              "id": "wavinghand",
+              "label": "Waving",
+              "recall": 0.762684124386252,
+              "precision": 0.6609929078014184,
+              "f1": 0.7082066869300911,
+              "support": 611,
+              "correct": 466
+            },
+            {
+              "id": "seated-breathing",
+              "label": "Sitting, breathing",
+              "recall": 0.9306049822064056,
+              "precision": 0.7324929971988795,
+              "f1": 0.8197492163009404,
+              "support": 562,
+              "correct": 523
+            }
+          ],
+          "confusionMatrix": "/results/confusion_matrix_pretrained_test.png"
+        },
+        {
+          "id": "test_cross_user",
+          "label": "New people",
+          "accuracy": 0.5153191840779585,
+          "macroF1": 0.33292408633111525,
+          "weightedF1": 0.4801954260573093,
+          "loss": 2.506453512400913,
+          "samples": 12109,
+          "majorityBaseline": 0.5052440333636138,
+          "activities": [
+            {
+              "id": "walking",
+              "label": "Walking",
+              "recall": 0.7902909447531873,
+              "precision": 0.6348476890756303,
+              "f1": 0.7040920343672638,
+              "support": 6118,
+              "correct": 4835
+            },
+            {
+              "id": "running",
+              "label": "Running",
+              "recall": 0.11545189504373178,
+              "precision": 0.23076923076923078,
+              "f1": 0.1539059463661096,
+              "support": 1715,
+              "correct": 198
+            },
+            {
+              "id": "jumping",
+              "label": "Jumping",
+              "recall": 0.06629834254143646,
+              "precision": 0.12080536912751678,
+              "f1": 0.08561236623067776,
+              "support": 1086,
+              "correct": 72
+            },
+            {
+              "id": "wavinghand",
+              "label": "Waving",
+              "recall": 0.27540777917189463,
+              "precision": 0.3348588863463005,
+              "f1": 0.30223752151462996,
+              "support": 1594,
+              "correct": 439
+            },
+            {
+              "id": "seated-breathing",
+              "label": "Sitting, breathing",
+              "recall": 0.43609022556390975,
+              "precision": 0.4027777777777778,
+              "f1": 0.4187725631768953,
+              "support": 1596,
+              "correct": 696
+            }
+          ],
+          "confusionMatrix": "/results/confusion_matrix_pretrained_test_cross_user.png"
+        },
+        {
+          "id": "test_cross_env",
+          "label": "New rooms",
+          "accuracy": 0.32015037593984963,
+          "macroF1": 0.22228110048596253,
+          "weightedF1": 0.34793585272039274,
+          "loss": 3.755435596050176,
+          "samples": 6650,
+          "majorityBaseline": 0.5133834586466165,
+          "activities": [
+            {
+              "id": "walking",
+              "label": "Walking",
+              "recall": 0.45752782659636787,
+              "precision": 0.657130837189735,
+              "f1": 0.5394577793127266,
+              "support": 3414,
+              "correct": 1562
+            },
+            {
+              "id": "running",
+              "label": "Running",
+              "recall": 0.31641086186540734,
+              "precision": 0.1232183908045977,
+              "f1": 0.17736598279285243,
+              "support": 847,
+              "correct": 268
+            },
+            {
+              "id": "jumping",
+              "label": "Jumping",
+              "recall": 0.1152073732718894,
+              "precision": 0.08782201405152225,
+              "f1": 0.09966777408637874,
+              "support": 651,
+              "correct": 75
+            },
+            {
+              "id": "wavinghand",
+              "label": "Waving",
+              "recall": 0.16856492027334852,
+              "precision": 0.20441988950276244,
+              "f1": 0.18476903870162298,
+              "support": 878,
+              "correct": 148
+            },
+            {
+              "id": "seated-breathing",
+              "label": "Sitting, breathing",
+              "recall": 0.08837209302325581,
+              "precision": 0.14615384615384616,
+              "f1": 0.11014492753623188,
+              "support": 860,
+              "correct": 76
+            }
+          ],
+          "confusionMatrix": "/results/confusion_matrix_pretrained_test_cross_env.png"
+        },
+        {
+          "id": "test_cross_device",
+          "label": "New devices",
+          "accuracy": 0.32634202055861283,
+          "macroF1": 0.2766215252016,
+          "weightedF1": 0.3420961278889653,
+          "loss": 3.925223712881039,
+          "samples": 9631,
+          "majorityBaseline": 0.508669920049839,
+          "activities": [
+            {
+              "id": "walking",
+              "label": "Walking",
+              "recall": 0.3165952235150031,
+              "precision": 0.6933392936969155,
+              "f1": 0.4346973094170404,
+              "support": 4899,
+              "correct": 1551
+            },
+            {
+              "id": "running",
+              "label": "Running",
+              "recall": 0.24548192771084337,
+              "precision": 0.17276099629040806,
+              "f1": 0.20279937791601865,
+              "support": 1328,
+              "correct": 326
+            },
+            {
+              "id": "jumping",
+              "label": "Jumping",
+              "recall": 0.08876404494382023,
+              "precision": 0.16089613034623218,
+              "f1": 0.11440984793627806,
+              "support": 890,
+              "correct": 79
+            },
+            {
+              "id": "wavinghand",
+              "label": "Waving",
+              "recall": 0.4161023325808879,
+              "precision": 0.2595025809479118,
+              "f1": 0.3196531791907514,
+              "support": 1329,
+              "correct": 553
+            },
+            {
+              "id": "seated-breathing",
+              "label": "Sitting, breathing",
+              "recall": 0.5350210970464135,
+              "precision": 0.21975736568457538,
+              "f1": 0.31154791154791156,
+              "support": 1185,
+              "correct": 634
+            }
+          ],
+          "confusionMatrix": "/results/confusion_matrix_pretrained_test_cross_device.png"
+        }
+      ],
+      "history": [
+        {
+          "epoch": 1,
+          "trainLoss": 1.6734539674001585,
+          "valLoss": 1.6700947959120962,
+          "trainAccuracy": 0.12797466585945141,
+          "valAccuracy": 0.12410345577048468
+        },
+        {
+          "epoch": 2,
+          "trainLoss": 1.5140104114007247,
+          "valLoss": 1.3956465125472566,
+          "trainAccuracy": 0.38606622269827223,
+          "valAccuracy": 0.49771788741577916
+        },
+        {
+          "epoch": 3,
+          "trainLoss": 1.3446123014757498,
+          "valLoss": 1.3313936022565924,
+          "trainAccuracy": 0.5104549899874261,
+          "valAccuracy": 0.4992392958052597
+        },
+        {
+          "epoch": 4,
+          "trainLoss": 1.2945009306103028,
+          "valLoss": 1.2765011170511011,
+          "trainAccuracy": 0.5168816653471802,
+          "valAccuracy": 0.5118452510323843
+        },
+        {
+          "epoch": 5,
+          "trainLoss": 1.235061573620275,
+          "valLoss": 1.2033086791035403,
+          "trainAccuracy": 0.5342988869743399,
+          "valAccuracy": 0.5327102803738317
+        },
+        {
+          "epoch": 6,
+          "trainLoss": 1.1531879489402859,
+          "valLoss": 1.1143191780014883,
+          "trainAccuracy": 0.5625669445349974,
+          "valAccuracy": 0.5677026733318844
+        },
+        {
+          "epoch": 7,
+          "trainLoss": 1.0608641254836932,
+          "valLoss": 1.0345071229538796,
+          "trainAccuracy": 0.592232105434732,
+          "valAccuracy": 0.5974788089545751
+        },
+        {
+          "epoch": 8,
+          "trainLoss": 0.9739324281308157,
+          "valLoss": 0.9340270704819933,
+          "trainAccuracy": 0.6240860615656871,
+          "valAccuracy": 0.6498587263638339
+        },
+        {
+          "epoch": 9,
+          "trainLoss": 0.8975143940032503,
+          "valLoss": 0.8562370684063453,
+          "trainAccuracy": 0.655334606249709,
+          "valAccuracy": 0.6670289067594001
+        },
+        {
+          "epoch": 10,
+          "trainLoss": 0.8302490482486655,
+          "valLoss": 0.796856848448936,
+          "trainAccuracy": 0.6816467191356588,
+          "valAccuracy": 0.6911540969354488
+        },
+        {
+          "epoch": 11,
+          "trainLoss": 0.7679557840736301,
+          "valLoss": 0.7324644486506694,
+          "trainAccuracy": 0.7103339076980394,
+          "valAccuracy": 0.7207128885024995
+        },
+        {
+          "epoch": 12,
+          "trainLoss": 0.7141360245169345,
+          "valLoss": 0.6940913184962307,
+          "trainAccuracy": 0.7307316164485633,
+          "valAccuracy": 0.735926972397305
+        },
+        {
+          "epoch": 13,
+          "trainLoss": 0.6566176740534619,
+          "valLoss": 0.6255139808918025,
+          "trainAccuracy": 0.7507101941973642,
+          "valAccuracy": 0.7685285807433166
+        },
+        {
+          "epoch": 14,
+          "trainLoss": 0.616611415731531,
+          "valLoss": 0.593897668803886,
+          "trainAccuracy": 0.7712010431704932,
+          "valAccuracy": 0.7841773527494023
+        },
+        {
+          "epoch": 15,
+          "trainLoss": 0.5615239983160584,
+          "valLoss": 0.559510730448248,
+          "trainAccuracy": 0.7902482186932427,
+          "valAccuracy": 0.7878722016952836
+        },
+        {
+          "epoch": 16,
+          "trainLoss": 0.514536129586138,
+          "valLoss": 0.5102940706475044,
+          "trainAccuracy": 0.8093885344385973,
+          "valAccuracy": 0.8061291023690502
+        },
+        {
+          "epoch": 17,
+          "trainLoss": 0.47526481458528214,
+          "valLoss": 0.5275397355648207,
+          "trainAccuracy": 0.8212173427094491,
+          "valAccuracy": 0.7959139317539665
+        },
+        {
+          "epoch": 18,
+          "trainLoss": 0.43597742180123,
+          "valLoss": 0.4283340283643419,
+          "trainAccuracy": 0.8346761048758906,
+          "valAccuracy": 0.8380786785481417
+        },
+        {
+          "epoch": 19,
+          "trainLoss": 0.4001878901739422,
+          "valLoss": 0.37900628866876784,
+          "trainAccuracy": 0.8498113910492247,
+          "valAccuracy": 0.8537274505542274
+        },
+        {
+          "epoch": 20,
+          "trainLoss": 0.3788111783640078,
+          "valLoss": 0.44397914107792585,
+          "trainAccuracy": 0.8567037675220044,
+          "valAccuracy": 0.8430775918278635
+        }
+      ],
+      "pretraining": {
+        "epochs": 10,
+        "maskRatio": 0.5,
+        "span": 25,
+        "windows": 21473,
+        "valWindows": 4601,
+        "predictZeros": 0.48911634575955326,
+        "history": [
+          {
+            "epoch": 1,
+            "trainError": 0.36806914696361215,
+            "valError": 0.17250512075913882,
+            "trainPredictZeros": 0.4928090093102302,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 2,
+            "trainError": 0.16483568230716994,
+            "valError": 0.14606547137526837,
+            "trainPredictZeros": 0.492719708471423,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 3,
+            "trainError": 0.15111601664899185,
+            "valError": 0.14053640247421195,
+            "trainPredictZeros": 0.49284746654736605,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 4,
+            "trainError": 0.14602527844968585,
+            "valError": 0.137887302474389,
+            "trainPredictZeros": 0.49281620363360185,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 5,
+            "trainError": 0.1431602463268442,
+            "valError": 0.1359918528462954,
+            "trainPredictZeros": 0.49282922720546046,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 6,
+            "trainError": 0.14123159476554106,
+            "valError": 0.1350277256260253,
+            "trainPredictZeros": 0.4926279354999258,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 7,
+            "trainError": 0.13998327715600736,
+            "valError": 0.13428074694559436,
+            "trainPredictZeros": 0.49282754664205014,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 8,
+            "trainError": 0.13919016815739685,
+            "valError": 0.13388602241430042,
+            "trainPredictZeros": 0.49269789814288395,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 9,
+            "trainError": 0.13895020919461135,
+            "valError": 0.1336927142555339,
+            "trainPredictZeros": 0.49280948137718483,
+            "valPredictZeros": 0.48911634575955326
+          },
+          {
+            "epoch": 10,
+            "trainError": 0.1387815396169815,
+            "valError": 0.13365473686981605,
+            "trainPredictZeros": 0.49287649730701605,
+            "valPredictZeros": 0.48911634575955326
+          }
+        ]
+      }
+    }
+  },
   "notes": [
-    "One training run (seed 42).",
-    "Trained for 30 epochs while still improving. The CSI-Bench authors report 94.5% on seen conditions with longer training.",
+    "One training run per model (seed 42), so differences of a few points may be noise.",
+    "From scratch: 30 labeled epochs, stopped while still improving. The CSI-Bench authors report 94.5% on seen conditions with longer training.",
+    "Pretrained: 10 epochs rebuilding hidden parts of unlabeled training windows, then 20 labeled epochs, so it had 10 fewer labeled epochs.",
+    "Pretraining saw only the 21,473 training windows; published Wi-Fi foundation models pretrain on millions.",
     "Validation uses the same rooms as training, so it cannot show the drop in new rooms.",
-    "The saved validation report matches epoch 30; the best checkpoint is epoch 28.",
+    "The saved validation reports match each run's last epoch; the best checkpoints are epoch 28 (from scratch) and 19 (pretrained).",
     "Code: CSI-Bench commit b1beac7, run on a Kaggle T4 GPU."
   ]
 }

@@ -1,0 +1,53 @@
+{
+  "design": "10 pretraining + 20 fine-tuning epochs vs 30 from scratch; seed 42; preliminary",
+  "splits": {
+    "test": {
+      "split": "Seen conditions",
+      "scratch": {
+        "accuracy": 0.8522,
+        "macro_f1": 0.7862
+      },
+      "pretrained": {
+        "accuracy": 0.8488,
+        "macro_f1": 0.7663
+      }
+    },
+    "test_cross_user": {
+      "split": "New users",
+      "scratch": {
+        "accuracy": 0.4739,
+        "macro_f1": 0.3041
+      },
+      "pretrained": {
+        "accuracy": 0.5153,
+        "macro_f1": 0.3329
+      }
+    },
+    "test_cross_env": {
+      "split": "New rooms",
+      "scratch": {
+        "accuracy": 0.3412,
+        "macro_f1": 0.2138
+      },
+      "pretrained": {
+        "accuracy": 0.3202,
+        "macro_f1": 0.2223
+      }
+    },
+    "test_cross_device": {
+      "split": "New devices",
+      "scratch": {
+        "accuracy": 0.3112,
+        "macro_f1": 0.2495
+      },
+      "pretrained": {
+        "accuracy": 0.3263,
+        "macro_f1": 0.2766
+      }
+    }
+  },
+  "measured_minutes": {
+    "pretraining": 36.6,
+    "fine-tuning (includes test evaluation)": 149.2
+  }
+}

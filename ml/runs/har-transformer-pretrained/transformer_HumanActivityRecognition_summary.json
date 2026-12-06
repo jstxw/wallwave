@@ -1,0 +1,15 @@
+{
+    "best_epoch": 19,
+    "best_val_loss": 0.37900628866876784,
+    "best_val_accuracy": 0.8537274505542274,
+    "experiment_id": "params_dc85e2a6a2",
+    "experiment_completed": true,
+    "test_accuracy": 0.848761408083442,
+    "test_f1_score": 0.8458078092851626,
+    "test_cross_device_accuracy": 0.32634202055861283,
+    "test_cross_device_f1_score": 0.3420961278889653,
+    "test_cross_env_accuracy": 0.32015037593984963,
+    "test_cross_env_f1_score": 0.34793585272039274,
+    "test_cross_user_accuracy": 0.5153191840779585,
+    "test_cross_user_f1_score": 0.4801954260573093
+}

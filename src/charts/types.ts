@@ -26,15 +26,47 @@ export type SplitResult = {
 
 export type EpochResult = { epoch: number; trainLoss: number; valLoss: number; trainAccuracy: number; valAccuracy: number }
 
+export type RunInfo = { seed: number; epochs: number; bestEpoch: number; code: string; hardware: string; experimentId: string; source: string }
+
+/** Masked-reconstruction pretraining: error on the hidden time steps per epoch. */
+export type PretrainEpoch = { epoch: number; trainError: number; valError: number; trainPredictZeros: number; valPredictZeros: number }
+export type Pretraining = {
+  epochs: number
+  maskRatio: number
+  span: number
+  windows: number
+  valWindows: number
+  /** Validation error of predicting zeros (each sample's mean): the "no learning" line. */
+  predictZeros: number
+  history: PretrainEpoch[]
+}
+
+export type ModelId = 'scratch' | 'pretrained'
+
+/** One trained model: the same test splits, its labeled-training history and checkpoint. */
+export type ModelRun = {
+  id: ModelId
+  label: string
+  labeledEpochs: number
+  pretrainingEpochs: number
+  run: RunInfo
+  bestEpoch: number
+  splits: SplitResult[]
+  history: EpochResult[]
+  pretraining?: Pretraining
+}
+
 export type Benchmark = {
   status: string
   dataset: string
   task: string
   model: string
-  run: { seed: number; epochs: number; bestEpoch: number; code: string; hardware: string; experimentId: string; source: string }
+  /** The from-scratch baseline (kept at the top level for older readers). */
+  run: RunInfo
   bestEpoch: number
   splits: SplitResult[]
   history: EpochResult[]
+  runs: { scratch: ModelRun; pretrained: ModelRun }
   notes: string[]
 }
 

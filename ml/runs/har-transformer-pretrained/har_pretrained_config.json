@@ -1,0 +1,28 @@
+{
+  "pipeline": "supervised",
+  "training_dir": "/kaggle/input/datasets/guozhenjennzhu/csi-bench",
+  "output_dir": "/kaggle/working/results/csi_bench_pretrained",
+  "task": "HumanActivityRecognition",
+  "available_tasks": [
+    "HumanActivityRecognition"
+  ],
+  "available_models": [
+    "transformer"
+  ],
+  "win_len": 500,
+  "feature_size": 232,
+  "seed": 42,
+  "seeds": [
+    42
+  ],
+  "batch_size": 128,
+  "epochs": 20,
+  "learning_rate": 0.001,
+  "weight_decay": 1e-05,
+  "warmup_epochs": 2,
+  "patience": 15,
+  "test_splits": "test_id,test_cross_device,test_cross_env,test_cross_user",
+  "num_workers": 4,
+  "file_format": "h5",
+  "data_key": "CSI_amps"
+}
