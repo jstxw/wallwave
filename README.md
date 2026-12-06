@@ -1,5 +1,130 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# RF-FM · Spatial research lab
 
-# WallWave
+A local, interactive 3D MVP for discussing Wi-Fi CSI experiments across rooms and through walls. **Default propagation is illustrative. Optional Sionna RT computes paths for a simplified wall/floor environment. Neither mode is measured CSI or an activity classifier.**
 
-Created in [T3 Code](https://t3.codes).
+## Run locally
+
+Requires Node.js 20.19+ or 22.12+ and a WebGL-capable browser.
+
+```sh
+npm ci
+npm run dev -- --port 5173
+```
+
+Open http://127.0.0.1:5173. The default demo needs no credentials, database, Python environment, or downloaded 3D assets. Python is required only for the optional Sionna backend below. The optional web fonts fall back to system fonts when offline.
+
+```sh
+npm run build          # TypeScript + production bundle in dist/
+npm run preview        # serve production bundle locally
+npm test               # geometry and gesture checks
+npx playwright install chromium
+npm run test:e2e        # browser interaction checks; starts Vite if needed
+```
+
+## Optional Sionna RT backend
+
+Tested locally with Python 3.12, Sionna RT 2.2.1, and LLVM CPU tracing on Apple Silicon.
+
+```sh
+# From the repository root; requires uv (or use standard Python venv + pip).
+uv venv --python 3.12 backend/.venv
+uv pip install --python backend/.venv/bin/python -r backend/requirements.txt
+# macOS CPU runtime, if LLVM is not already installed:
+brew install llvm
+backend/.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Keep this terminal running beside Vite. In **Propagation backend**, select **Sionna RT · optional local service**. Open **Radio & solver settings** to adjust frequency, wall material, max interactions, sample count, and transmission. Initial defaults: 5.8 GHz, ITU plasterboard, depth 3, 10,000 samples/source, seed 42, transmission enabled. Both antennas are 1×1 isotropic with vertical polarization.
+
+The solver discovers standard Homebrew LLVM paths. On other systems set `DRJIT_LIBLLVM_PATH` to the installed LLVM shared library. CPU tracing uses `llvm_ad_mono_polarized`; `RF_FM_MI_VARIANT` can select another installed Mitsuba variant (CUDA/Metal are not verified here). See [Sionna installation](https://nvlabs.github.io/sionna/installation.html) for runtime prerequisites. Missing packages/runtime errors appear in the panel; the independent illustrative mode remains available.
+
+`VITE_RT_API_URL` overrides `http://127.0.0.1:8000` when starting Vite. The API permits browser origins on localhost/127.0.0.1 ports 5173 and 4173. Keep the API bound to loopback: it is a local prototype, without authentication. `/health` reports dependency presence, not successful runtime initialization. `POST /propagation` takes `{scene, settings}`; see `backend/fixtures/through-wall.json`.
+
+Radio/wall/configuration changes clear the old rays immediately, debounce 400 ms, and trigger a new solve. Person/gesture/time/visibility changes do not trigger solves because the person is outside this physical model. Superseded responses are discarded. One isolated subprocess runs at a time with a 90-second timeout and bounded solver settings; busy requests retry without accumulating a queue. No fallback rays are drawn on error or when the solver finds no paths. Use **Recompute / retry**, or explicitly select illustrative mode.
+
+**Export RT paths** saves the current solver response and exact request to a local JSON file. **Export scene** also records the selected backend and settings. `backend/fixtures/through-wall-result.json` is a genuine local solver response, not measured data or an ML result.
+
+```sh
+# Reproduce a physical solve without the browser:
+backend/.venv/bin/python -m backend.solver < backend/fixtures/through-wall.json > /tmp/rf-fm-paths.json
+# Backend and optional live-browser tests:
+uv pip install --python backend/.venv/bin/python -r backend/requirements-test.txt
+backend/.venv/bin/python -m pytest backend/test_backend.py -q
+RF_FM_TEST_RT=1 npm run test:e2e  # API must be running; normal test:e2e skips the live RT test
+```
+
+### Sionna model scope
+
+- Browser Y-up coordinates map to RT Z-up with `[x,y,z] → [x,-z,y]`; rotations and returned vertices are transformed consistently. Device antenna centers match illustrative endpoints.
+- The finite wall becomes its center surface. Its width, height, position and rotation come from shared configuration; its thickness comes from `dimensions[0]` and is applied to the ITU radio material. This follows [Sionna's thin-slab transmission model](https://nvlabs.github.io/sionna/rt/api/paths_solvers.html), avoiding double-counting a solid box's two surfaces.
+- A 100 m square concrete floor lies at grid height Y=0, with 0.2 m material thickness. The rendering floor is offset slightly below the grid solely to avoid z-fighting. Floor extents/material are fixed in this MVP.
+- Solve includes line of sight, specular reflections and optional transmission, up to the configured interaction depth. Diffraction and diffuse scattering are off. Sampling is finite; this is not a guarantee of discovering every physical path.
+- Path vertices, unnormalized delays, and complex coefficients come from Sionna. Gain is `10 log10(|a|²)` per path, not received dBm or aggregate channel gain. Euclidean length is calculated from returned vertices. The strongest 32 valid, nonzero finite-gain paths are displayed with total count reported; complex coefficients and interaction codes are included in exports. See [Sionna Paths](https://nvlabs.github.io/sionna/rt/api/paths.html).
+- The mannequin, gestures, router/NIC bodies and decorative stands are **excluded** from the RT geometry. Changing the person does not affect Sionna paths. There is no physically modeled human scattering, gesture-dependent CSI, hardware calibration, or recognition. Animated pulses remain decorative; dashed RT paths contain transmission interactions. The default through-wall preset still places both radios on one side, so RT may show clear radio-to-radio paths and reflections, not person returns.
+- ITU material parameters are standard model inputs, not measurements of the actual room. `wall.material` and `illustrativeLossDb` remain illustrative metadata; Sionna uses the separately exported `settings.wallMaterial` and does not apply the placeholder 6 dB loss.
+
+## Using the demo
+
+- Orbit with left-drag, pan with right-drag, zoom with the wheel. Use the focus icon to reset the camera.
+- Choose **Same room**, **Through wall**, or **Changed room**. Through wall places both radios in Area A and the participant in Area B. Changed room rotates/resizes the wall and changes all three object positions. Area labels denote the default layout, not dynamic room segmentation.
+- Choose clap, sweep, push/pull, or circle. Pause freezes both the gesture and decorative signal pulses; restart returns animation time to zero.
+- Select an object by its model, label, or panel button. Edit X/Y/Z in meters and yaw in degrees. Toggle **Move in 3D** to use Drei's translation gizmo. Orbit is disabled while dragging the gizmo. Hidden walls can still be selected/edited in the panel.
+- Wall visibility is visual only; intersections remain active. In illustrative mode, dashed paths intersect the wall; in RT mode, dashes indicate transmission interactions.
+- **Export scene** downloads the current configuration as JSON, including the animation time and backend settings. **Reset scene** restores the initial through-wall scene, clap gesture, playback, camera, illustrative backend and default radio settings. Preset selection resets positions and time while preserving gesture/playback.
+- Results is a separate tab. It reads `public/results/benchmark.json` and reports **Not run — deferred by user request**. There are no fabricated measurements.
+
+## Architecture and decisions
+
+| File | Responsibility |
+| --- | --- |
+| `src/model.ts` | Shared typed `SceneConfig`, stable IDs, roles, transforms, dimensions, presets, wall properties, gesture and animation time. Pure procedural pose calculation. |
+| `src/propagation.ts` | `PropagationBackend.calculate(config)` returns path coordinates, geometric length/delay, intersecting segment count, and explicitly illustrative wall loss. Independent of React/rendering. |
+| `src/sionna.ts`, `src/usePropagation.ts` | RT request/response contract; backend selection, debounced asynchronous solving, stale-result protection, timeout/error handling. |
+| `backend/app.py`, `backend/schema.py`, `backend/solver.py` | Optional validated FastAPI endpoint, bounded isolated solver process, coordinate/material/antenna translation and Sionna path serialization. |
+| `src/Scene.tsx` | React Three Fiber/Three rendering; procedural mannequin/devices; Drei labels, orbit and transform controls; animated path pulses. |
+| `src/App.tsx` | Shared configuration state, controls, selection, JSON export, results and model-card UI. |
+| `public/results/benchmark.json` | Honest benchmark status; no trained runs or metrics. |
+| `src/propagation.test.ts` | Preset geometry, finite rotated-wall intersection, endpoints, wall visibility, all gesture poses, delay. |
+| `tests/demo.spec.ts` | Real browser playback, gestures, presets, edits, camera interaction, export, Results, reset and narrow viewport. |
+
+A single configuration drives geometry and propagation. Animation advances at up to 30 updates per second; the browser renders independently. Simple deterministic joint poses favor an understandable demonstration over anatomical accuracy. Device dimensions and wall dimensions drive rendered geometry; human dimensions describe the approximate fixed procedural mannequin envelope. Objects can be moved into implausible arrangements deliberately; there is no collision or layout validity solver. The viewport catches renderer failures and explains WebGL requirements.
+
+Vite serves the browser independently. An optional FastAPI service runs Sionna RT; scene rendering receives the selected backend’s common path representation. A production build includes Three.js and has a relatively large bundle (~1.2 MB uncompressed); this MVP prioritizes a self-contained scene over code-splitting. Exported configuration is a local snapshot; import, persistence across reloads, and schema migration are deferred.
+
+## Illustrative propagation assumptions
+
+1. Direct TX → RX and one TX → right hand → RX path. The hand is an animated illustrative scatter point, **not** a specular reflection solution. Endpoints follow positions, yaw, and gesture time.
+2. Each segment is tested against the finite oriented wall box with a local-space slab intersection. A segment touching or beginning inside the wall counts as intersecting. A two-leg reflected path may count two crossings. Visibility does not affect this calculation; `wall.enabled` does.
+3. Length is the sum of Euclidean segment lengths. Delay is length / 299,792,458 m/s. Neither is a measured channel value.
+4. A placeholder wall loss of 6 dB per intersecting segment is returned by the interface, not estimated from radio material or calibrated data. It is not total path loss and does not control rendering brightness.
+5. Pulse speed is slowed for visualization, colors identify path types, and dashes indicate wall intersections. Rays do not carry amplitude, phase, Doppler, complex channel coefficients, or CSI.
+6. `frequencyGHz: 5.8` and the generic material label are configuration metadata, unused by the illustrative model. No antenna arrays/patterns, free-space loss, diffraction, or full multipath are solved.
+
+## Implemented vs. deferred
+
+| Feature | MVP status |
+| --- | --- |
+| Dark responsive lab interface, dominant 3D scene | Implemented |
+| Red router with antennas, blue receiver, articulated green figure | Implemented procedurally; no model downloads |
+| Ground grid, lighting, shadows, labels, camera controls | Implemented |
+| Clap, sweep, push/pull, circle; play/pause/restart | Implemented stylized joint motion |
+| Direct and person-reflected paths with moving pulses | Implemented, explicitly illustrative |
+| Dynamic path endpoints; finite rotated-wall intersections | Implemented and tested |
+| Three layout presets; through-wall radios on same side | Implemented and tested |
+| Selection, position/yaw fields, translation gizmo, wall visibility | Implemented |
+| Reset and local JSON export | Implemented |
+| Results tab and honest not-run file | Implemented |
+| Optional Sionna RT backend | Implemented and locally tested: wall/floor geometry, antennas, ITU materials, solver paths, settings, exports |
+| Physically calibrated room/material model | Deferred; ITU defaults are not measured room properties |
+| Physically useful human scattering / time-varying CSI | Deferred; needs body/material/channel modeling and validation |
+| Real-data ML benchmark | Deferred by user request; no downloads, training, or metrics |
+| Realistic GLB assets, real hardware capture, model inference | Deferred |
+| Deployment, authentication, database | Out of scope; local-only MVP |
+
+## Future benchmark (not executed)
+
+The proposed source is [SenseFi WiFi-CSI-Sensing-Benchmark / UT-HAR](https://github.com/xyanchen/WiFi-CSI-Sensing-Benchmark). Its actual data/labels/splits have **not** been inspected in this task because ML was explicitly deferred. No reproducible benchmark script is claimed or supplied for an uninspected dataset.
+
+Before a future run: inspect shapes and labels, preserve the official split where practical, choose a tiny transformer, match labeled training examples/architecture/seeds/supervised steps, and compare scratch against brief masked reconstruction followed by supervised training. Restrict pretraining to training data. Report subset, seeds, separate pretraining/training budgets, accuracy, macro-F1, and saved predictions. UT-HAR is an **activity-recognition smoke test**, not evidence for these four gestures, new-room generalization, or through-wall sensing.
+
+See `docs/demo-script.md` for a 60–90 second recording script and `docs/verification.md` for verification notes.

@@ -1,0 +1,1 @@
+{"status":"not_run","reason":"The ML benchmark was deferred by user request. No dataset was downloaded and no model was trained.","dataset":"SenseFi UT-HAR (proposed)","metrics":null,"scope":"UT-HAR would be an activity-recognition smoke test, not validation of four gestures, unseen rooms, or through-wall sensing."}
