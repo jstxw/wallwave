@@ -1,5 +1,16 @@
 # Verification
 
+## Kaggle results presentation update
+
+- Imported collaborator-provided CSI-Bench artifacts; no training or checkpoint execution was performed locally. `python3 scripts/import_benchmark.py` validates report accuracy, weighted F1 and support against the result JSON, then publishes metrics and original PNGs.
+- `npm run build`: passed; existing Three.js bundle-size advisory remains.
+- `npm test`: 11 passed.
+- `npm run test:e2e`: 4 passed, 1 skipped (optional live Sionna test). Updated browser coverage verifies saved-run status, standard-test accuracy, cross-environment macro-F1, and confusion-matrix selection.
+- Inspected the new Results page at 1440 px desktop width and checked 390 px mobile width: no document-level horizontal overflow. Original saved curves and confusion matrices render.
+- Updated interview brief and recording script to explain architecture, priorities, generalization failure, collaborator provenance and checkpoint/report uncertainty.
+
+Historical verification notes below describe earlier stages; the old benchmark deferral has been superseded by the imported run.
+
 ## Optional Sionna RT integration
 
 Verified locally with Sionna RT 2.2.1, Mitsuba 3.9.1, Dr.Jit 1.5.0, Python 3.12 and Homebrew LLVM on Apple Silicon.
@@ -28,4 +39,4 @@ Artifacts: `docs/demo-desktop.png`, `docs/demo-mobile.png`. Re-running browser t
 
 ## Limits of verification
 
-Automated tests are local Chromium checks, not cross-browser/GPU/device certification. Camera gestures are exercised as browser inputs; no calibrated camera trajectory is asserted. There is no validation against real radio measurements, physical propagation software, or recognition data. Sionna RT and ML training were not run. The benchmark status file explicitly records the user-requested deferral.
+Automated tests are local Chromium checks, not cross-browser/GPU/device certification. Camera gestures are exercised as browser inputs; no calibrated camera trajectory is asserted. There is no validation against real radio measurements, physical propagation software, or recognition data. Sionna RT and ML training were not run. At that stage, the benchmark status file recorded the user-requested deferral; the current Results tab supersedes it with imported Kaggle artifacts.

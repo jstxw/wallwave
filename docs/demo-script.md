@@ -1,14 +1,14 @@
-# Recording script · approximately 80 seconds
+# Recording script · approximately 90 seconds
 
-Start at http://127.0.0.1:5173 with Reset scene. Use a desktop viewport. This is a narration/shot script, not a claim that a recording was produced.
+Start at http://127.0.0.1:5173. The default visual needs no Python service. This is a suggested narration, not a recording claim.
 
 | Time | On screen | Narration |
 | --- | --- | --- |
-| 0–10 s | Through-wall overview; slowly orbit. | “RF-FM is a research prototype for exploring Wi-Fi sensing across rooms. This interactive scene makes the experimental geometry visible.” |
-| 10–20 s | Point to red TX, blue RX, green person, wall. | “Both radios are on this side of the partition. The participant is on the other. Cyan shows the direct path; purple passes through a single illustrative scatter point on the hand.” |
-| 20–33 s | Switch clap → sweep → push/pull → circle. Pause briefly, then resume. | “Four procedural gestures animate the mannequin. These are demonstrations of motion, not gestures classified from a radio signal.” |
-| 33–45 s | Sionna mode: Show waves beyond wall; adjust Wave density. | “Amber paths are calculated transmission to virtual probes beyond the wall. Pulse density changes the display, not signal strength. The two scene radios remain on one side.” |
-| 45–58 s | Room transfer → Move to new space. Show the comparison, then Restore source. | “This saves a source-room reference and moves every object to a new layout. The propagation changes, but no trained model is loaded: older-model generalization is not yet evaluated.” |
-| 58–70 s | Open Method & limits. | “Illustrative mode is not measured CSI. We can now select optional Sionna RT to calculate wall and floor paths, but the mannequin is excluded. Physical human scattering and gesture-dependent CSI still need additional modeling.” |
-| 70–82 s | Close dialog, open Results. | “The ML experiment is deferred, so Results says Not run. A future UT-HAR benchmark would be an activity-recognition smoke test, not validation of four gestures, unseen rooms, or through-wall sensing.” |
-| 82–87 s | Back to Experiment, Reset scene. | “The MVP provides an editable setup and a clear boundary between visualization and evidence.” |
+| 0–15 s | Orbit the default scene; point to radios, participant and wall. | “RF-FM explores Wi-Fi activity sensing when the room changes. The scene explains the setup; gesture playback is procedural, not a prediction.” |
+| 15–25 s | Change gesture and room preset. | “A shared scene configuration makes placement editable. Optional Sionna traces static wall and floor paths; it excludes the person. The simulation does not feed the classifier.” |
+| 25–45 s | Open Results and show the accuracy bars. | “Separately, we ran the public CSI-Bench supervised transformer baseline on Kaggle. These are saved run outputs. Standard-test accuracy is 85.2%, but cross-environment accuracy is 34.1% and cross-device is 31.1%.” |
+| 45–60 s | Show the metrics table and new-environment confusion matrix. | “Walking is about half the data. All three transfer splits fall below always predicting walking. Macro-F1 makes class imbalance visible. Learning on the standard split has not solved transfer.” |
+| 60–75 s | Show training curves and open evidence limits. | “We used one seed and 30 epochs for a bounded first experiment. Before interpreting this more strongly, I would audit the splits and align the checkpoint reports: the validation export and best-epoch summary differ.” |
+| 75–90 s | Show the ordered next steps. | “The next milestone is a reproducible comparison against a simpler baseline, then one controlled transfer intervention. Live through-wall capture and deployment come after validation. The first MVP gives us a visual setup, a baseline, and a concrete reason for what to prioritize.” |
+
+Use the original pitch's intended user in your opening. Acknowledge the collaborator's Kaggle contribution. Do not present the four animated gestures as the benchmark's five activity labels or describe supervised training as foundation-model pretraining.

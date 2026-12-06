@@ -1,1 +1,319 @@
-{"status":"not_run","reason":"The ML benchmark was deferred by user request. No dataset was downloaded and no model was trained.","dataset":"SenseFi UT-HAR (proposed)","metrics":null,"scope":"UT-HAR would be an activity-recognition smoke test, not validation of four gestures, unseen rooms, or through-wall sensing."}
+{
+  "status": "imported",
+  "dataset": "CSI-Bench",
+  "model": "Supervised transformer",
+  "provenance": "Imported collaborator-provided Kaggle artifacts from ml/runs/har-transformer; training was not rerun locally.",
+  "config": {
+    "model": "transformer",
+    "task": "HumanActivityRecognition",
+    "task_name": "HumanActivityRecognition",
+    "seed": 42,
+    "num_classes": 5,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "epochs": 30,
+    "warmup_epochs": 2,
+    "patience": 15,
+    "win_len": 500,
+    "feature_size": 232,
+    "test_splits": [
+      "test_id",
+      "test_cross_device",
+      "test_cross_env",
+      "test_cross_user"
+    ]
+  },
+  "bestEpoch": 28,
+  "splits": [
+    {
+      "id": "test",
+      "label": "Standard test",
+      "accuracy": 0.8522381573229031,
+      "macroF1": 0.7862368389924951,
+      "weightedF1": 0.853793726379886,
+      "samples": 4602,
+      "majorityBaseline": 0.5189048239895697,
+      "confusionMatrix": "/results/confusion_matrix_test.png"
+    },
+    {
+      "id": "test_cross_env",
+      "label": "New environment",
+      "accuracy": 0.341203007518797,
+      "macroF1": 0.21380359716664615,
+      "weightedF1": 0.3465213533290695,
+      "samples": 6650,
+      "majorityBaseline": 0.5133834586466165,
+      "confusionMatrix": "/results/confusion_matrix_test_cross_env.png"
+    },
+    {
+      "id": "test_cross_device",
+      "label": "New device",
+      "accuracy": 0.3111826393936247,
+      "macroF1": 0.24945154931880195,
+      "weightedF1": 0.3290423262350662,
+      "samples": 9631,
+      "majorityBaseline": 0.508669920049839,
+      "confusionMatrix": "/results/confusion_matrix_test_cross_device.png"
+    },
+    {
+      "id": "test_cross_user",
+      "label": "New user",
+      "accuracy": 0.4738624163845074,
+      "macroF1": 0.3040751163661276,
+      "weightedF1": 0.45128159509132837,
+      "samples": 12109,
+      "majorityBaseline": 0.5052440333636138,
+      "confusionMatrix": "/results/confusion_matrix_test_cross_user.png"
+    }
+  ],
+  "history": [
+    {
+      "Epoch": 1.0,
+      "Train Loss": 1.6754342667553404,
+      "Val Loss": 1.6755731730480812,
+      "Train Accuracy": 0.1048293205420761,
+      "Val Accuracy": 0.09976092153879591,
+      "Time per sample": 0.00019168434059570495
+    },
+    {
+      "Epoch": 2.0,
+      "Train Loss": 1.4382040914400862,
+      "Val Loss": 1.370504568333575,
+      "Train Accuracy": 0.4514040888557724,
+      "Val Accuracy": 0.49771788741577916,
+      "Time per sample": 9.609827624232025e-05
+    },
+    {
+      "Epoch": 3.0,
+      "Train Loss": 1.345591745073248,
+      "Val Loss": 1.3443910194153217,
+      "Train Accuracy": 0.5099892888744004,
+      "Val Accuracy": 0.49771788741577916,
+      "Time per sample": 9.568825801994506e-05
+    },
+    {
+      "Epoch": 4.0,
+      "Train Loss": 1.3178697720885482,
+      "Val Loss": 1.31009919802486,
+      "Train Accuracy": 0.5123643645508312,
+      "Val Accuracy": 0.505324929363182,
+      "Time per sample": 9.581147000580125e-05
+    },
+    {
+      "Epoch": 5.0,
+      "Train Loss": 1.2824351219861558,
+      "Val Loss": 1.2653842537435753,
+      "Train Accuracy": 0.5210729753644111,
+      "Val Accuracy": 0.5151054118669854,
+      "Time per sample": 9.558701922684451e-05
+    },
+    {
+      "Epoch": 6.0,
+      "Train Loss": 1.2380881792442082,
+      "Val Loss": 1.2230598388923508,
+      "Train Accuracy": 0.5349042984212732,
+      "Val Accuracy": 0.5277113670941099,
+      "Time per sample": 9.528700020640474e-05
+    },
+    {
+      "Epoch": 7.0,
+      "Train Loss": 1.1889042458869334,
+      "Val Loss": 1.1767581059761187,
+      "Train Accuracy": 0.5498533041493969,
+      "Val Accuracy": 0.5422734188219952,
+      "Time per sample": 9.579087360733651e-05
+    },
+    {
+      "Epoch": 8.0,
+      "Train Loss": 1.1368300643236142,
+      "Val Loss": 1.1118326435605228,
+      "Train Accuracy": 0.5699715922321055,
+      "Val Accuracy": 0.5785698761138883,
+      "Time per sample": 9.543004247132186e-05
+    },
+    {
+      "Epoch": 9.0,
+      "Train Loss": 1.0826350284023567,
+      "Val Loss": 1.0552234763659698,
+      "Train Accuracy": 0.5872025334140548,
+      "Val Accuracy": 0.6037817865681374,
+      "Time per sample": 9.690972992911202e-05
+    },
+    {
+      "Epoch": 10.0,
+      "Train Loss": 1.0280126127772353,
+      "Val Loss": 1.007121669212338,
+      "Train Accuracy": 0.6109998602896661,
+      "Val Accuracy": 0.6046511627906976,
+      "Time per sample": 9.595876478856851e-05
+    },
+    {
+      "Epoch": 11.0,
+      "Train Loss": 0.9833891460649381,
+      "Val Loss": 0.9520753551840497,
+      "Train Accuracy": 0.6285567922507335,
+      "Val Accuracy": 0.6429037165833514,
+      "Time per sample": 9.520183881760443e-05
+    },
+    {
+      "Epoch": 12.0,
+      "Train Loss": 0.9411892942060318,
+      "Val Loss": 0.9202958398009352,
+      "Train Accuracy": 0.6442974898710008,
+      "Val Accuracy": 0.6592045207563573,
+      "Time per sample": 9.514705572864215e-05
+    },
+    {
+      "Epoch": 13.0,
+      "Train Loss": 0.9041301238488536,
+      "Val Loss": 0.9027464804092818,
+      "Train Accuracy": 0.6606435989382015,
+      "Val Accuracy": 0.6592045207563573,
+      "Time per sample": 9.544457653363472e-05
+    },
+    {
+      "Epoch": 14.0,
+      "Train Loss": 0.862739713247613,
+      "Val Loss": 0.85341792789601,
+      "Train Accuracy": 0.6791319331253202,
+      "Val Accuracy": 0.6809389263203651,
+      "Time per sample": 9.572352171887984e-05
+    },
+    {
+      "Epoch": 15.0,
+      "Train Loss": 0.8271178669597076,
+      "Val Loss": 0.8884549521798804,
+      "Train Accuracy": 0.6946397801890747,
+      "Val Accuracy": 0.6609432732014779,
+      "Time per sample": 9.563727221846253e-05
+    },
+    {
+      "Epoch": 16.0,
+      "Train Loss": 0.7887182594794607,
+      "Val Loss": 0.8870233714489852,
+      "Train Accuracy": 0.7061425976808084,
+      "Val Accuracy": 0.6581178004781569,
+      "Time per sample": 9.543651562512506e-05
+    },
+    {
+      "Epoch": 17.0,
+      "Train Loss": 0.7536746182561848,
+      "Val Loss": 0.7539941444782505,
+      "Train Accuracy": 0.7182508266194756,
+      "Val Accuracy": 0.7207128885024995,
+      "Time per sample": 9.606190222540894e-05
+    },
+    {
+      "Epoch": 18.0,
+      "Train Loss": 0.7199118488469921,
+      "Val Loss": 0.6810889214801933,
+      "Train Accuracy": 0.7309178968937736,
+      "Val Accuracy": 0.7435340143447077,
+      "Time per sample": 9.624156277719221e-05
+    },
+    {
+      "Epoch": 19.0,
+      "Train Loss": 0.6808783831041437,
+      "Val Loss": 0.6579503482825029,
+      "Train Accuracy": 0.7434918269454664,
+      "Val Accuracy": 0.7522277765703108,
+      "Time per sample": 9.565129553450618e-05
+    },
+    {
+      "Epoch": 20.0,
+      "Train Loss": 0.6514150075517646,
+      "Val Loss": 0.6763066052872314,
+      "Train Accuracy": 0.7535975410981233,
+      "Val Accuracy": 0.7467941751793088,
+      "Time per sample": 9.546546161477336e-05
+    },
+    {
+      "Epoch": 21.0,
+      "Train Loss": 0.6165279272144133,
+      "Val Loss": 0.6374471780528869,
+      "Train Accuracy": 0.7685931169375495,
+      "Val Accuracy": 0.7509237122364704,
+      "Time per sample": 9.614040170635003e-05
+    },
+    {
+      "Epoch": 22.0,
+      "Train Loss": 0.5736542653733249,
+      "Val Loss": 0.6657708879917297,
+      "Train Accuracy": 0.7846132352256322,
+      "Val Accuracy": 0.7374483807867854,
+      "Time per sample": 9.547145733184665e-05
+    },
+    {
+      "Epoch": 23.0,
+      "Train Loss": 0.5534273089463413,
+      "Val Loss": 0.5229220596947532,
+      "Train Accuracy": 0.7903879290271504,
+      "Val Accuracy": 0.7987394044772875,
+      "Time per sample": 9.625686295890888e-05
+    },
+    {
+      "Epoch": 24.0,
+      "Train Loss": 0.5310207319357907,
+      "Val Loss": 0.5549554521818312,
+      "Train Accuracy": 0.7970474549434173,
+      "Val Accuracy": 0.7843946968050424,
+      "Time per sample": 9.489198237989255e-05
+    },
+    {
+      "Epoch": 25.0,
+      "Train Loss": 0.49924004324401966,
+      "Val Loss": 0.47758678458768683,
+      "Train Accuracy": 0.8086899827690588,
+      "Val Accuracy": 0.8235166268202565,
+      "Time per sample": 9.524158820116442e-05
+    },
+    {
+      "Epoch": 26.0,
+      "Train Loss": 0.4712389744316833,
+      "Val Loss": 0.47749132604553396,
+      "Train Accuracy": 0.8209379220416336,
+      "Val Accuracy": 0.8093892632036513,
+      "Time per sample": 9.56507736850572e-05
+    },
+    {
+      "Epoch": 27.0,
+      "Train Loss": 0.44079266193276906,
+      "Val Loss": 0.4178448661698696,
+      "Train Accuracy": 0.8314627671960136,
+      "Val Accuracy": 0.8352532058248207,
+      "Time per sample": 9.488828502103068e-05
+    },
+    {
+      "Epoch": 28.0,
+      "Train Loss": 0.42314730963586833,
+      "Val Loss": 0.40350921477631,
+      "Train Accuracy": 0.8395659665626601,
+      "Val Accuracy": 0.8456857204955445,
+      "Time per sample": 9.569248833143566e-05
+    },
+    {
+      "Epoch": 29.0,
+      "Train Loss": 0.4054011833541179,
+      "Val Loss": 0.4761252008593878,
+      "Train Accuracy": 0.8464117729241373,
+      "Val Accuracy": 0.8254727233210172,
+      "Time per sample": 9.517609054372856e-05
+    },
+    {
+      "Epoch": 30.0,
+      "Train Loss": 0.3841986938112578,
+      "Val Loss": 0.4341309128624282,
+      "Train Accuracy": 0.8523261770595632,
+      "Val Accuracy": 0.841556183438383,
+      "Time per sample": 9.530051277617918e-05
+    }
+  ],
+  "scope": "Offline five-class activity recognition. Independent of the 3D scene and Sionna; no live sensing, four-gesture classifier, foundation-model pretraining, or through-wall validation.",
+  "caveats": [
+    "One seed (42); no uncertainty estimate or competing model baseline.",
+    "Reported split names come from the exported run; raw-data grouping and leakage have not been audited.",
+    "Saved validation report is 84.16%, matching epoch 30; the summary reports 84.57% at epoch 28. Checkpoint/report alignment needs verification before making stronger claims.",
+    "The notebook clones an unpinned upstream repository and patches a fixed line number. Exact upstream version, hardware, full model architecture and dataset version are not recorded in these exports."
+  ]
+}
