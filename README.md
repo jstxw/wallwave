@@ -59,9 +59,21 @@ RF_FM_TEST_RT=1 npm run test:e2e  # API must be running; normal test:e2e skips t
 - The finite wall becomes its center surface. Its width, height, position and rotation come from shared configuration; its thickness comes from `dimensions[0]` and is applied to the ITU radio material. This follows [Sionna's thin-slab transmission model](https://nvlabs.github.io/sionna/rt/api/paths_solvers.html), avoiding double-counting a solid box's two surfaces.
 - A 100 m square concrete floor lies at grid height Y=0, with 0.2 m material thickness. The rendering floor is offset slightly below the grid solely to avoid z-fighting. Floor extents/material are fixed in this MVP.
 - Solve includes line of sight, specular reflections and optional transmission, up to the configured interaction depth. Diffraction and diffuse scattering are off. Sampling is finite; this is not a guarantee of discovering every physical path.
-- Path vertices, unnormalized delays, and complex coefficients come from Sionna. Gain is `10 log10(|a|²)` per path, not received dBm or aggregate channel gain. Euclidean length is calculated from returned vertices. The strongest 32 valid, nonzero finite-gain paths are displayed with total count reported; complex coefficients and interaction codes are included in exports. See [Sionna Paths](https://nvlabs.github.io/sionna/rt/api/paths.html).
+- Path vertices, unnormalized delays, and complex coefficients come from Sionna. Gain is `10 log10(|a|²)` per path, not received dBm or aggregate channel gain. Euclidean length is calculated from returned vertices. Up to 64 valid, nonzero finite-gain paths are displayed: up to 16 strongest paths to the blue radio, followed by the strongest virtual-probe paths; total count is reported; complex coefficients and interaction codes are included in exports. See [Sionna Paths](https://nvlabs.github.io/sionna/rt/api/paths.html).
 - The mannequin, gestures, router/NIC bodies and decorative stands are **excluded** from the RT geometry. Changing the person does not affect Sionna paths. There is no physically modeled human scattering, gesture-dependent CSI, hardware calibration, or recognition. Animated pulses remain decorative; dashed RT paths contain transmission interactions. The default through-wall preset still places both radios on one side, so RT may show clear radio-to-radio paths and reflections, not person returns.
 - ITU material parameters are standard model inputs, not measurements of the actual room. `wall.material` and `illustrativeLossDb` remain illustrative metadata; Sionna uses the separately exported `settings.wallMaterial` and does not apply the placeholder 6 dB loss.
+
+## Through-wall waves and room transfer
+
+**Show waves beyond wall** is enabled by default in Sionna mode. Nine amber virtual receivers form a 3×3 sampling plane 2.5 m beyond the wall surface, on the side opposite TX. Sionna calculates paths to those receivers as well as the blue radio. They reveal actual simulated wall transmission without moving the two scene radios to opposite sides. The default scene returns 4 radio-link paths and 18 transmitted probe paths with the pinned solver/settings. Probe endpoints, target IDs, and Sionna interaction codes are included in exports. Turning off **Transmission** removes transmitted paths; turning off **Show waves beyond wall** returns to the original radio-to-radio view. Virtual probes are not hardware and their paths are not human reflections.
+
+Transmitted paths are amber, direct paths cyan, and reflected paths violet. **Wave density** changes the number of animated pulse rings per path (4–20, default 12). Instanced geometry keeps this visualization efficient. Density, ring shape, and pulse speed are decorative, not measured wavefronts or signal strength.
+
+**Room transfer → Move to new space** saves an immutable source-room snapshot (configuration, paths, backend settings) and moves all four scene objects into a translated, rotated, stretched layout with a wider/taller/thicker wall. IDs, roles, frequency, antenna/material settings, and gesture pose stay fixed. Playback pauses so the initial comparison uses the same pose. Sionna recomputes the new room; the comparison reports displayed radio-link path count, earliest delay, and strongest per-path gain, excluding virtual probes. **Restore source** returns to the snapshot. **Export comparison** saves both setups/results and an explicit `generalization.status: "not_run"`.
+
+Reproducible Sionna request/results for the transferred default layout are in `backend/fixtures/new-space.json` and `backend/fixtures/new-space-result.json`.
+
+The source snapshot is a propagation reference, **not a trained model**. The UI illustrates the intended experiment: keep an older model's weights fixed, then evaluate it on labeled data from a new room. No model is loaded, no predictions or accuracy are manufactured, and ML remains deferred. Changed propagation alone cannot establish successful classifier generalization.
 
 ## Using the demo
 
@@ -82,6 +94,7 @@ RF_FM_TEST_RT=1 npm run test:e2e  # API must be running; normal test:e2e skips t
 | `src/sionna.ts`, `src/usePropagation.ts` | RT request/response contract; backend selection, debounced asynchronous solving, stale-result protection, timeout/error handling. |
 | `backend/app.py`, `backend/schema.py`, `backend/solver.py` | Optional validated FastAPI endpoint, bounded isolated solver process, coordinate/material/antenna translation and Sionna path serialization. |
 | `src/Scene.tsx` | React Three Fiber/Three rendering; procedural mannequin/devices; Drei labels, orbit and transform controls; animated path pulses. |
+| `src/roomTransfer.ts`, `src/RoomTransferPanel.tsx` | Source-room reference, transformed new-space configuration, radio-link comparison and explicit not-run model status. |
 | `src/App.tsx` | Shared configuration state, controls, selection, JSON export, results and model-card UI. |
 | `public/results/benchmark.json` | Honest benchmark status; no trained runs or metrics. |
 | `src/propagation.test.ts` | Preset geometry, finite rotated-wall intersection, endpoints, wall visibility, all gesture poses, delay. |
@@ -114,6 +127,8 @@ Vite serves the browser independently. An optional FastAPI service runs Sionna R
 | Selection, position/yaw fields, translation gizmo, wall visibility | Implemented |
 | Reset and local JSON export | Implemented |
 | Results tab and honest not-run file | Implemented |
+| Through-wall diagnostic field probes and wave density | Implemented; virtual receivers are labeled and separated from radio-link results |
+| Room transfer with source snapshot, restore and export | Implemented; propagation comparison only, model generalization not evaluated |
 | Optional Sionna RT backend | Implemented and locally tested: wall/floor geometry, antennas, ITU materials, solver paths, settings, exports |
 | Physically calibrated room/material model | Deferred; ITU defaults are not measured room properties |
 | Physically useful human scattering / time-varying CSI | Deferred; needs body/material/channel modeling and validation |

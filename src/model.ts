@@ -2,12 +2,12 @@ import { Euler, Vector3 } from 'three'
 export type Vec3 = [number, number, number]
 export type ObjectId = 'tx' | 'rx' | 'person' | 'wall'
 export type Gesture = 'clap' | 'sweep' | 'push-pull' | 'circle'
-export type Preset = 'same-room' | 'through-wall' | 'changed-room'
+export type Preset = 'same-room' | 'through-wall' | 'changed-room' | 'new-space'
 export interface SceneObject { id: ObjectId; role: 'transmitter' | 'receiver' | 'subject' | 'obstacle'; position: Vec3; rotation: Vec3; dimensions: Vec3 }
 export interface SceneConfig { version: 1; preset: Preset; objects: Record<ObjectId, SceneObject>; gesture: Gesture; animationTime: number; playing: boolean; wall: { visible: boolean; enabled: boolean; material: string; illustrativeLossDb: number }; frequencyGHz: number }
 export const names: Record<ObjectId, string> = { tx: 'Transmitter', rx: 'Receiver', person: 'Participant', wall: 'Partition wall' }
 export const gestures: Record<Gesture, string> = { clap: 'Clap', sweep: 'Arm sweep', 'push-pull': 'Push / pull', circle: 'Draw a circle' }
-export function makeScene(preset: Preset = 'through-wall'): SceneConfig {
+export function makeScene(preset: Exclude<Preset, 'new-space'> = 'through-wall'): SceneConfig {
   const o = (id: ObjectId, role: SceneObject['role'], position: Vec3, dimensions: Vec3): SceneObject => ({ id, role, position, dimensions, rotation: [0, 0, 0] })
   const objects = { tx: o('tx', 'transmitter', [-3.7, 1.05, 2.4], [0.8, 0.22, 0.52]), rx: o('rx', 'receiver', [-3.4, 1.05, -2.4], [0.65, 0.42, 0.38]), person: o('person', 'subject', [2.5, 0, 0.5], [0.65, 2.05, 0.4]), wall: o('wall', 'obstacle', [0, 1.55, 0], [0.2, 3.1, 7.2]) }
   if (preset === 'same-room') { objects.person.position = [-2, 0, 0]; objects.wall.position = [2, 1.55, 0] }
