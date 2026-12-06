@@ -2,11 +2,19 @@
 
 A local, interactive 3D MVP for discussing Wi-Fi CSI experiments across rooms and through walls. **Default propagation is illustrative. Optional Sionna RT computes paths for a simplified wall/floor environment. Neither mode is measured CSI or an activity classifier.**
 
+![RF-FM lab in the through-wall preset: transmitter and receiver in Area A, the participant in Area B behind the partition wall, with direct and person-reflected paths and their geometric length and delay.](docs/demo-desktop.png)
+
+*Through-wall preset, illustrative propagation: both radios share Area A and the participant stands behind the partition wall in Area B.*
+
 ## Interview MVP and current evidence
 
 Read [the interview brief](docs/interview-brief.md) for the high-level assessment, stack decisions, must-have scope and ordered next steps.
 
-The Results tab now displays the collaborator-provided **CSI-Bench supervised transformer** Kaggle run in `ml/runs/har-transformer`: **85.2% standard-test accuracy, 34.1% cross-environment, 31.1% cross-device and 47.4% cross-user**. The environment gap is 51.1 percentage points. Transfer scores fall below an always-walking baseline. This is an offline activity-recognition experiment, independent of the scene and simulator; it does not validate live through-wall sensing or foundation-model pretraining.
+The Results tab now displays the collaborator-provided **CSI-Bench supervised transformer** Kaggle run in [`ml/runs/har-transformer-scratch`](ml/runs/har-transformer-scratch/): **85.2% standard-test accuracy, 34.1% cross-environment, 31.1% cross-device and 47.4% cross-user**. The environment gap is 51.1 percentage points. Transfer scores fall below an always-walking baseline. This is an offline activity-recognition experiment, independent of the scene and simulator; it does not validate live through-wall sensing or foundation-model pretraining.
+
+![Accuracy by test split for the from-scratch transformer: 85.2% on seen conditions, 47.4% for new users, 34.1% for new rooms and 31.1% for new devices, against an always-guess-walking baseline of about 51%.](ml/figures/trained_from_scratch_accuracy_by_split.png)
+
+The full write-up is in [ml/trained_from_scratch.md](ml/trained_from_scratch.md). Training curves and confusion matrices are under [ML benchmark scope](#ml-benchmark-scope).
 
 The UI includes saved training curves, selectable confusion matrices, accuracy, macro-F1, weighted F1, sample counts, and provenance. `python3 scripts/import_benchmark.py` regenerates its JSON and PNG assets from the saved exports without loading the checkpoint or training a model. It checks report/JSON agreement. The saved validation report appears to use epoch 30 while the summary selects epoch 28; checkpoint alignment and raw-data split hygiene still need auditing.
 
@@ -73,11 +81,19 @@ RF_FM_TEST_RT=1 npm run test:e2e  # API must be running; normal test:e2e skips t
 
 ## Through-wall waves and room transfer
 
+![Sionna RT mode with Show waves beyond wall enabled: 22 paths, made up of 4 radio-link paths and 18 paths transmitted through the wall to nine virtual probes.](docs/sionna-desktop.png)
+
+*Sionna RT on the default through-wall scene: cyan direct and violet reflected radio-link paths, and amber paths transmitted to the nine virtual probes beyond the wall.*
+
 **Show waves beyond wall** is enabled by default in Sionna mode. Nine amber virtual receivers form a 3×3 sampling plane 2.5 m beyond the wall surface, on the side opposite TX. Sionna calculates paths to those receivers as well as the blue radio. They reveal actual simulated wall transmission without moving the two scene radios to opposite sides. The default scene returns 4 radio-link paths and 18 transmitted probe paths with the pinned solver/settings. Probe endpoints, target IDs, and Sionna interaction codes are included in exports. Turning off **Transmission** removes transmitted paths; turning off **Show waves beyond wall** returns to the original radio-to-radio view. Virtual probes are not hardware and their paths are not human reflections.
 
 Transmitted paths are amber, direct paths cyan, and reflected paths violet. **Wave density** changes the number of animated pulse rings per path (4–20, default 12). Instanced geometry keeps this visualization efficient. Density, ring shape, and pulse speed are decorative, not measured wavefronts or signal strength.
 
 **Room transfer → Move to new space** saves an immutable source-room snapshot (configuration, paths, backend settings) and moves all four scene objects into a translated, rotated, stretched layout with a wider/taller/thicker wall. IDs, roles, frequency, antenna/material settings, and gesture pose stay fixed. Playback pauses so the initial comparison uses the same pose. Sionna recomputes the new room; the comparison reports displayed radio-link path count, earliest delay, and strongest per-path gain, excluding virtual probes. **Restore source** returns to the snapshot. **Export comparison** saves both setups/results and an explicit `generalization.status: "not_run"`.
+
+![Room transfer after Move to new space: a wider, rotated wall with every object moved, and a panel comparing source and new-room radio links with model evaluation marked as not run.](docs/room-transfer.png)
+
+*After **Move to new space** (illustrative mode): the panel compares path count and earliest delay between the source and new room. The older model is not loaded.*
 
 Reproducible Sionna request/results for the transferred default layout are in `backend/fixtures/new-space.json` and `backend/fixtures/new-space-result.json`.
 
@@ -92,6 +108,13 @@ The source snapshot is a propagation reference, **not a trained model**. The UI 
 - Wall visibility is visual only; intersections remain active. In illustrative mode, dashed paths intersect the wall; in RT mode, dashes indicate transmission interactions.
 - **Export scene** downloads the current configuration as JSON, including the animation time and backend settings. **Reset scene** restores the initial through-wall scene, clap gesture, playback, camera, illustrative backend and default radio settings. Preset selection resets positions and time while preserving gesture/playback.
 - Results is a separate tab. It reads `public/results/benchmark.json` generated from the saved CSI-Bench run, and displays imported metrics and original plots with evidence limits.
+
+<details>
+<summary>Narrow-viewport layout</summary>
+
+<img src="docs/demo-mobile.png" alt="The lab on a 390 px wide viewport: the scene sits above the path summary, followed by the stacked experiment controls." width="320">
+
+</details>
 
 ## Architecture and decisions
 
@@ -147,6 +170,14 @@ Vite serves the browser independently. An optional FastAPI service runs Sionna R
 ## ML benchmark scope
 
 The earlier UT-HAR proposal was not executed. The delivered experiment instead uses the CSI-Bench run supplied in `ml/`. It is supervised five-class activity recognition, with one seed and a 30-epoch budget. The transformer is an initial baseline, not a foundation model or a proven architecture winner. See [the interview brief](docs/interview-brief.md) for evaluation, reproducibility gaps and the next experiments.
+
+![Training and validation loss and accuracy over 30 epochs.](ml/runs/har-transformer-scratch/training_results.png)
+
+| Seen conditions (test) | New rooms (cross-environment) |
+| --- | --- |
+| ![Confusion matrix on the standard test split; most predictions fall on the diagonal.](ml/runs/har-transformer-scratch/confusion_matrix_test.png) | ![Confusion matrix on the cross-environment split; predictions spread across running and walking.](ml/runs/har-transformer-scratch/confusion_matrix_test_cross_env.png) |
+| **New devices (cross-device)** | **New users (cross-user)** |
+| ![Confusion matrix on the cross-device split.](ml/runs/har-transformer-scratch/confusion_matrix_test_cross_device.png) | ![Confusion matrix on the cross-user split.](ml/runs/har-transformer-scratch/confusion_matrix_test_cross_user.png) |
 
 Room transfer in the scene still does not run classifier inference; its not-run status applies to that specific interactive layout. The imported offline cross-environment result belongs to the benchmark dataset, not the simulated rooms.
 

@@ -55,7 +55,7 @@ For a 2.5-hour assignment, the visualization plus one baseline and a clear failu
 
 ## Remaining evidence gaps
 
-- Training was not rerun locally; results are imported from `ml/runs/har-transformer`.
+- Training was not rerun locally; results are imported from `ml/runs/har-transformer-scratch`.
 - The notebook clones an unpinned repository and modifies a fixed line number for logging. Capture the upstream commit and environment; remove the brittle logging patch or make it optional before attempting a clean reproduction. W&B is optional observability, not required for the demo.
 - The saved validation report is 84.16%, consistent with epoch 30, while the summary selects epoch 28 at 84.57%. Check whether the intended checkpoint produced every test report. The artifact mismatch is disclosed in the UI.
 - Raw data, split independence, preprocessing, hardware, runtime, and exact transformer internals have not been audited here. Record layer count, hidden size, heads and parameter count before defending detailed architecture decisions.
