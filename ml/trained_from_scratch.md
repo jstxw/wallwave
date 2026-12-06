@@ -2,7 +2,7 @@
 
 **In one sentence:** the model recognises activities well in conditions it was trained on (85%), but with a new user, room or device it does worse than always guessing "walking" (31–47% vs ~51%).
 
-![Accuracy by test split](figures/baseline_accuracy_by_split.png)
+![Accuracy by test split](figures/trained_from_scratch_accuracy_by_split.png)
 
 ## Results
 
@@ -49,7 +49,7 @@ In new rooms, seated breathing (the subtlest signal) is almost never recognised:
 
 ## Training
 
-![Training curves](runs/har-transformer/training_results.png)
+![Training curves](runs/har-transformer-scratch/training_results.png)
 
 - **It stopped before it finished improving.** Validation accuracy was still climbing: 78.4% at epoch 24, 84.6% at epoch 28 (the best checkpoint), 84.2% at epoch 30. Training loss was still falling steadily, and validation loss was still trending down, though noisily.
 - **No overfitting.** Final training accuracy (85.2%) is close to validation accuracy (84.2%). More training would likely help.
@@ -58,7 +58,7 @@ In new rooms, seated breathing (the subtlest signal) is almost never recognised:
 
 | Seen conditions | New rooms |
 |---|---|
-| ![Confusion matrix, seen conditions](runs/har-transformer/confusion_matrix_test.png) | ![Confusion matrix, new rooms](runs/har-transformer/confusion_matrix_test_cross_env.png) |
+| ![Confusion matrix, seen conditions](runs/har-transformer-scratch/confusion_matrix_test.png) | ![Confusion matrix, new rooms](runs/har-transformer-scratch/confusion_matrix_test_cross_env.png) |
 
 In seen conditions most predictions fall on the diagonal. In new rooms they spread across the row, mostly onto running and walking.
 
@@ -91,4 +91,4 @@ In seen conditions most predictions fall on the diagonal. In new rooms they spre
 
 ## Files
 
-Raw outputs are in [runs/har-transformer/](runs/har-transformer/): the model weights (`best_model.pt`), results JSON, a classification report and confusion matrix for each split, training history and the run config.
+Raw outputs are in [runs/har-transformer-scratch/](runs/har-transformer-scratch/): the model weights (`best_model.pt`), results JSON, a classification report and confusion matrix for each split, training history and the run config.
