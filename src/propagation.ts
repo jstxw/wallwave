@@ -3,16 +3,25 @@ import { localToWorld, pose, type SceneConfig, type Vec3, type SceneObject } fro
 export interface PropagationPath { id: string; targetId?: string; kind?: 'direct' | 'reflected' | 'transmitted'; label?: string; gainDb?: number; coefficient?: [number, number]; interactions?: number[]; points: Vec3[]; lengthM: number; delayNs: number; wallCrossings?: number; illustrativeLossDb?: number }
 export interface PropagationResult { backend: 'Illustrative propagation' | 'Sionna RT'; paths: PropagationPath[]; totalPaths?: number; probes?: { id: string; position: Vec3 }[]; metadata?: { version: string; variant: string; elapsedMs: number; geometry: string } }
 export interface PropagationBackend { calculate(config: SceneConfig): PropagationResult }
-// Slab intersection against a finite oriented box. Visibility does not remove physics.
-export function intersectsWall(a: Vec3, b: Vec3, wall: SceneObject): boolean {
+// Slab intersection against finite oriented boxes. Visibility does not remove physics.
+/** The solid boxes of a wall in world space: one box, or each piece of a multi-piece wall (same rotation as the wall). */
+export function wallParts(wall: SceneObject): { center: Vec3; rotation: Vec3; dimensions: Vec3 }[] {
+  if (!wall.segments?.length) return [{ center: [...wall.position] as Vec3, rotation: wall.rotation, dimensions: wall.dimensions }]
+  const q = new Quaternion().setFromEuler(new Euler(...wall.rotation))
+  return wall.segments.map(seg => ({
+    center: new Vector3(...seg.position).applyQuaternion(q).add(new Vector3(...wall.position)).toArray() as Vec3,
+    rotation: wall.rotation, dimensions: seg.dimensions,
+  }))
+}
+function intersectsBox(a: Vec3, b: Vec3, center: Vec3, rotation: Vec3, dimensions: Vec3): boolean {
   // Invert the full rotation, not Euler angles individually.
-  const inverse = new Quaternion().setFromEuler(new Euler(...wall.rotation)).invert()
-  const origin = new Vector3(...wall.position)
+  const inverse = new Quaternion().setFromEuler(new Euler(...rotation)).invert()
+  const origin = new Vector3(...center)
   const toLocal = (p: Vec3) => new Vector3(...p).sub(origin).applyQuaternion(inverse)
   const start = toLocal(a).toArray(), end = toLocal(b).toArray()
   let lo = 0, hi = 1
   for (let axis = 0; axis < 3; axis++) {
-    const half = wall.dimensions[axis] / 2, delta = end[axis] - start[axis]
+    const half = dimensions[axis] / 2, delta = end[axis] - start[axis]
     if (Math.abs(delta) < 1e-9) { if (Math.abs(start[axis]) > half) return false; continue }
     let t0 = (-half - start[axis]) / delta, t1 = (half - start[axis]) / delta
     if (t0 > t1) [t0, t1] = [t1, t0]
@@ -20,6 +29,10 @@ export function intersectsWall(a: Vec3, b: Vec3, wall: SceneObject): boolean {
     if (lo > hi) return false
   }
   return true
+}
+/** True when the segment a→b passes through any solid part of the wall (doorways let it through). */
+export function intersectsWall(a: Vec3, b: Vec3, wall: SceneObject): boolean {
+  return wallParts(wall).some(part => intersectsBox(a, b, part.center, part.rotation, part.dimensions))
 }
 export const illustrative: PropagationBackend = {
   calculate(config) {

@@ -115,3 +115,29 @@ def test_field_probes_show_real_wall_transmission_without_moving_radios(request_
     receiver_only = solve(request_model)
     assert receiver_only['probes'] == []
     assert all(p['targetId'] == 'rx' for p in receiver_only['paths'])
+
+
+def test_wall_quads_single_wall_matches_legacy_and_pieces_follow_their_thin_side():
+    from backend.schema import SolveRequest
+    from backend.solver import wall_quads, world
+    fixture = json.loads((Path(__file__).parent / 'fixtures' / 'through-wall.json').read_text())
+    wall = SolveRequest.model_validate(fixture).scene.objects.wall
+    [(corners, thickness)] = wall_quads(wall)
+    _, height, width = wall.dimensions
+    legacy = [world([0, y, z], wall) for y, z in [(-height/2, -width/2), (height/2, -width/2), (height/2, width/2), (-height/2, width/2)]]
+    assert np.allclose(corners, legacy) and thickness == wall.dimensions[0]
+    fixture['scene']['objects']['wall']['segments'] = [
+        {'position': [0, 0, 0.75], 'dimensions': [0.35, 2.6, 4.7]},
+        {'position': [1.0125, 0, -2.925], 'dimensions': [2.375, 2.6, 0.35]},
+    ]
+    wall = SolveRequest.model_validate(fixture).scene.objects.wall
+    quads = wall_quads(wall)
+    assert len(quads) == 2 and [t for _, t in quads] == [0.35, 0.35]
+    # The return wall's thin side is along the wall frame's z, so its quad spans x and y.
+    xs = [np.linalg.inv(np.array(wall_rotation(wall))) @ (np.asarray(c) - np.asarray(wall.position)) for c in quads[1][0]]
+    assert np.allclose([p[2] for p in xs], -2.925)
+
+
+def wall_rotation(wall):
+    from backend.solver import rotation
+    return rotation(wall)

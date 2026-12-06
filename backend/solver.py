@@ -37,6 +37,29 @@ def from_rt(point):
 def orientation(obj):
     return Rotation.from_matrix(BASIS @ rotation(obj) @ BASIS.T).as_euler('ZYX').tolist()
 
+def wall_quads(wall):
+    """Centre-plane quads and material thickness for each solid box of the wall, in browser world coordinates.
+
+    One box of `dimensions` normally; each piece of `segments` for a multi-piece wall (L-shape, doorway). Each box is
+    modelled as its centre plane with the box's thinnest side as the material thickness (Sionna's thin-slab model).
+    """
+    if wall.segments:
+        boxes = [(np.asarray(seg.position, dtype=float), np.asarray(seg.dimensions, dtype=float)) for seg in wall.segments]
+    else:
+        boxes = [(np.zeros(3), np.asarray(wall.dimensions, dtype=float))]
+    quads = []
+    for centre, dims in boxes:
+        thin = int(np.argmin(dims))
+        a, b = [axis for axis in range(3) if axis != thin]
+        corners = []
+        for sa, sb in [(-1, -1), (1, -1), (1, 1), (-1, 1)]:
+            point = centre.copy()
+            point[a] += sa * dims[a] / 2
+            point[b] += sb * dims[b] / 2
+            corners.append(world(point, wall))
+        quads.append((corners, float(dims[thin])))
+    return quads
+
 def write_quad(path, vertices):
     # Single surface: material thickness handles transmission; avoid counting a solid wall twice.
     lines = ['v ' + ' '.join(str(float(x)) for x in to_rt(v)) for v in vertices]
@@ -83,12 +106,11 @@ def solve(request: SolveRequest):
         objects = [SceneObject(fname=str(floor_file), name='floor', radio_material=floor_material)]
         if config.wall.enabled:
             wall = config.objects.wall
-            _, height, width = wall.dimensions
-            vertices = [world([0, y, z], wall) for y, z in [(-height/2, -width/2), (height/2, -width/2), (height/2, width/2), (-height/2, width/2)]]
-            wall_file = root / 'wall.obj'
-            write_quad(wall_file, vertices)
-            material = ITURadioMaterial('partition', settings.wallMaterial, thickness=wall.dimensions[0])
-            objects.append(SceneObject(fname=str(wall_file), name='wall', radio_material=material))
+            for index, (vertices, thickness) in enumerate(wall_quads(wall)):
+                wall_file = root / f'wall-{index}.obj'
+                write_quad(wall_file, vertices)
+                material = ITURadioMaterial(f'partition-{index}', settings.wallMaterial, thickness=thickness)
+                objects.append(SceneObject(fname=str(wall_file), name=f'wall-{index}', radio_material=material))
         scene.edit(add=objects)
         paths = PathSolver(deterministic=True)(
             scene, max_depth=settings.maxDepth, samples_per_src=settings.samplesPerSource,

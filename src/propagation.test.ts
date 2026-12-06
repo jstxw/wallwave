@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { illustrative, intersectsWall } from './propagation'
-import { makeScene, localToWorld, pose, type Gesture, type Vec3 } from './model'
+import { makeScene, localToWorld, pose, gestures, type Gesture, type Vec3 } from './model'
+import { Euler, Quaternion, Vector3 } from 'three'
 
 test('through-wall: both radios share a side; subject across wall; only reflected segments cross', () => {
   const c = makeScene('through-wall')
@@ -59,4 +60,17 @@ test('delay is geometric light travel time and zero length stays finite', () => 
   assert.ok(Math.abs(path.delayNs - path.lengthM / 299792458 * 1e9) < 1e-8)
   c.objects.rx.position = [c.objects.tx.position[0], c.objects.tx.position[1] + 0.03, c.objects.tx.position[2]] as Vec3
   assert.ok(Number.isFinite(illustrative.calculate(c).paths[0].delayNs))
+})
+test('multi-piece wall: doorway lets paths through, the lintel and the L return block them', () => {
+  const s = makeScene('changed-room')
+  const w = s.objects.wall
+  assert.equal(w.segments?.length, 4)
+  const q = new Quaternion().setFromEuler(new Euler(...w.rotation))
+  const at = (x: number, y: number, z: number) => new Vector3(x, y, z).applyQuaternion(q).add(new Vector3(...w.position)).toArray() as Vec3
+  assert.ok(!intersectsWall(at(-1, -0.3, -2.1), at(1, -0.3, -2.1), w), 'through the doorway')
+  assert.ok(intersectsWall(at(-1, 1.0, -2.1), at(1, 1.0, -2.1), w), 'through the lintel')
+  assert.ok(intersectsWall(at(-1, 0, 1.0), at(1, 0, 1.0), w), 'through the main wall')
+  assert.ok(intersectsWall(at(1.0, 0, -3.6), at(1.0, 0, -2.2), w), 'through the return wall')
+  for (const gesture of Object.keys(gestures) as Gesture[]) for (let t = 0; t < 6; t += 0.5)
+    assert.deepEqual(illustrative.calculate({ ...s, gesture, animationTime: t }).paths.map(p => p.wallCrossings), [0, 2], `${gesture} @ ${t}s`)
 })

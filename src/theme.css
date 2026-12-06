@@ -1,0 +1,156 @@
+/* wallwave design tokens. Every stylesheet uses these variables; change the look here. */
+:root {
+  /* Surfaces */
+  --bg: #eef1f5;
+  --bg-gradient: radial-gradient(1200px 800px at 15% -10%, #f9fafc 0%, #eef1f5 55%, #e6eaf1 100%);
+  --surface: rgba(255, 255, 255, 0.66);       /* translucent panel when glass is off */
+  --surface-solid: #ffffff;
+  --surface-sunken: rgba(17, 24, 39, 0.04);   /* inputs, wells */
+  --border: rgba(17, 24, 39, 0.08);
+  --border-strong: rgba(17, 24, 39, 0.16);
+  --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 28px rgba(17, 24, 39, 0.08);
+
+  /* Text */
+  --text: #111418;
+  --text-2: #4b5563;
+  --text-3: #7b8494;
+  --text-on-accent: #ffffff;
+
+  /* Accent (no green) */
+  --accent: #2f6bff;
+  --accent-hover: #2457d6;
+  --accent-soft: rgba(47, 107, 255, 0.12);
+
+  /* Scene objects: keep in sync with src/palette.ts */
+  --tx: #f0614f;
+  --rx: #2f6bff;
+  --person: #5f6b7d;
+  --wall: #9aa4b2;
+
+  /* Wave colours: crest and trough */
+  --wave-crest: #2f6bff;
+  --wave-trough: #9b6bff;
+
+  /* Status */
+  --warn: #b45309;
+  --danger: #dc2626;
+
+  /* Type: Google Sans Flex (self-hosted, @fontsource-variable/google-sans-flex, SIL OFL) for everything;
+     the "wallwave" wordmark keeps San Francisco. Weight-axis build only: automatic optical sizing
+     made small UI text wide and heavy. Sentence case only: never uppercase text. */
+  --font: "Google Sans Flex Variable", "Google Sans Flex", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: "Google Sans Flex Variable", "Google Sans Flex", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-wordmark: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* Tracking: Google Sans is spaced for UI at 0; tighten only large titles. */
+  --tracking-text: 0em;
+  --tracking-title: -0.01em;
+  --tracking-display: -0.02em;
+  --weight-regular: 400;
+  --weight-medium: 480;
+  --weight-semibold: 560;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 17px;
+  --text-xl: 22px;
+  --text-2xl: 30px;
+
+  /* Shape and spacing */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  color-scheme: light;
+  font-family: var(--font);
+  font-size: var(--text-md);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dark mode: neutral graphite, not navy. Set by src/ui/theme.tsx on <html data-theme="dark">. */
+:root[data-theme="dark"] {
+  --bg: #111316;
+  --bg-gradient: radial-gradient(1200px 800px at 15% -10%, #1b1e23 0%, #121417 55%, #0d0e10 100%);
+  --surface: rgba(30, 33, 38, 0.62);
+  --surface-solid: #1c1f24;
+  --surface-sunken: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 32px rgba(0, 0, 0, 0.35);
+
+  --text: #f2f4f7;
+  --text-2: #a8b0bd;
+  --text-3: #7c8594;
+  --text-on-accent: #ffffff;
+
+  --accent: #6b93ff;
+  --accent-hover: #86a6ff;
+  --accent-soft: rgba(107, 147, 255, 0.16);
+
+  --tx: #ff7a66;
+  --rx: #6b93ff;
+  --person: #9aa6b8;
+  --wall: #7d8796;
+
+  --wave-crest: #6b93ff;
+  --wave-trough: #b48cff;
+
+  --warn: #fbbf24;
+  --danger: #f87171;
+
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .infotip-bubble { background: #2a2e35; border-color: rgba(255, 255, 255, 0.12); }
+
+*, *::before, *::after { box-sizing: border-box; text-transform: none; }
+html { background: var(--bg); }
+body { margin: 0; min-height: 100vh; background: var(--bg); } /* flat: no gradient */
+h1, h2, h3, h4, p { margin: 0; }
+:root { letter-spacing: var(--tracking-text); font-kerning: normal; }
+h1 { letter-spacing: var(--tracking-display); font-weight: var(--weight-semibold); }
+h2, h3 { letter-spacing: var(--tracking-title); font-weight: var(--weight-semibold); }
+/* Numbers that update (times, lengths, percentages) keep a fixed width so they don't jitter. */
+.num, output, input[type="number"] { font-variant-numeric: tabular-nums; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Panel surface when glass is off (src/ui/Surface.tsx) */
+.surface-plain {
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* Info tooltip (src/ui/InfoTip.tsx) */
+.infotip { position: relative; display: inline-flex; vertical-align: middle; }
+.infotip-button {
+  width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: var(--surface-solid); color: var(--text-3); font-size: 11px; font-weight: 600; line-height: 1;
+  display: grid; place-items: center; padding: 0; cursor: help;
+}
+.infotip-button:hover, .infotip[data-open="true"] .infotip-button { color: var(--accent); border-color: var(--accent); }
+.infotip-bubble {
+  position: absolute; z-index: 50; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  width: max-content; max-width: 280px; padding: 10px 12px; border-radius: var(--radius-md);
+  background: #16191d; color: #f5f7fa; font-size: var(--text-xs); line-height: 1.45; border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity 0.12s ease;
+}
+.infotip[data-placement="below"] .infotip-bubble { bottom: auto; top: calc(100% + 8px); }
+.infotip[data-placement="left"] .infotip-bubble { left: auto; right: 0; transform: none; }
+.infotip[data-open="true"] .infotip-bubble { opacity: 1; visibility: visible; }

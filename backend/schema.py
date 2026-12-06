@@ -6,10 +6,16 @@ Coordinate = Annotated[float, Field(ge=-100, le=100, allow_inf_nan=False)]
 Angle = Annotated[float, Field(ge=-6.284, le=6.284, allow_inf_nan=False)]
 Dimension = Annotated[float, Field(gt=0, le=100, allow_inf_nan=False)]
 
+class WallSegment(BaseModel):
+    """One box of a multi-piece wall, in the wall's own frame (x = thickness, y = up, z = along the wall)."""
+    position: tuple[Coordinate, Coordinate, Coordinate]
+    dimensions: tuple[Dimension, Dimension, Dimension]
+
 class SceneObject(BaseModel):
     position: tuple[Coordinate, Coordinate, Coordinate]
     rotation: tuple[Angle, Angle, Angle]
     dimensions: tuple[Dimension, Dimension, Dimension]
+    segments: list[WallSegment] | None = Field(default=None, max_length=8)
 
 class Objects(BaseModel):
     tx: SceneObject

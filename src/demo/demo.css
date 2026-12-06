@@ -1,0 +1,132 @@
+/* Scripted video sequences (src/demo/): the callout at an object and the corner tag. Theme tokens from theme.css. */
+
+/* "Person raised hand": a glass pill with the object's colour dot. --in (0..1) is set every frame by DemoCallout,
+   so the entrance (fade, rise, scale and blur) follows the sequence's clock rather than CSS transitions. */
+.demo-callout {
+  --in: 0;
+  --dot: var(--rx);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 22px 13px 18px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font);
+  font-size: 22px;
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-title);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 50% 100%;
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 12px)) scale(calc(0.84 + 0.16 * var(--in)));
+  filter: blur(calc((1 - var(--in)) * 10px));
+}
+.demo-callout[data-settled] { filter: none; }
+.demo-callout-dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot) 22%, transparent);
+}
+
+/* Small and quiet, bottom left. */
+.demo-tag {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 40;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  color: var(--text-2);
+  pointer-events: none;
+  user-select: none;
+  animation: demo-tag-in 400ms ease both;
+}
+@keyframes demo-tag-in { from { opacity: 0; } }
+
+/* Path labels ("Off the wall"): small glass pills with the path's colour dot. */
+.demo-label {
+  --dot: var(--accent);
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px 5px 9px; border-radius: var(--radius-pill);
+  font-family: var(--font); font-size: 16px; font-weight: var(--weight-medium); line-height: 1.2; color: var(--text);
+  white-space: nowrap; pointer-events: none; user-select: none;
+}
+.demo-label-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+
+/* The signal strip beside the receiver; --open (0..1) unfolds it. */
+.demo-strip {
+  --open: 0;
+  position: relative; display: flex; flex-direction: column; gap: 6px;
+  margin: -150px 0 0 64px; padding: 14px 16px 12px; border-radius: var(--radius-lg);
+  font-family: var(--font); color: var(--text-2); pointer-events: none; user-select: none;
+  opacity: var(--open); transform-origin: 0 50%;
+  transform: translateX(calc((1 - var(--open)) * -24px)) scale(calc(0.9 + 0.1 * var(--open)));
+}
+.demo-strip-body {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; row-gap: 4px;
+  font-size: 13px; font-weight: var(--weight-medium); line-height: 1;
+}
+.demo-strip-y { grid-row: 1; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+.demo-strip-plot { grid-row: 1; grid-column: 2; position: relative; width: 300px; height: 168px; overflow: hidden; border-radius: 6px; }
+.demo-strip-plot canvas { width: calc(100% * 121 / 120); height: 100%; display: block; image-rendering: pixelated; }
+.demo-strip .demo-strip-plot { clip-path: inset(0 calc((1 - var(--open)) * 100%) 0 0); }
+.demo-strip-x { grid-row: 2; grid-column: 2; display: flex; align-items: center; gap: 6px; }
+.demo-strip-x::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: 0.35; }
+.demo-strip-tag { align-self: flex-end; font-size: 12px; color: var(--text-3); line-height: 1; }
+
+/* The 2D stage and its cards. */
+.demo-dim { position: fixed; inset: 0; z-index: 30; background: var(--bg); pointer-events: none; }
+.demo-stage { position: fixed; inset: 0; z-index: 35; display: grid; place-items: center; pointer-events: none; font-family: var(--font); color: var(--text); }
+.demo-stage > * { grid-area: 1 / 1; }
+.demo-card { border-radius: var(--radius-lg); padding: 20px 24px; }
+.demo-compare { display: flex; flex-direction: column; gap: 10px; }
+.demo-compare-row { display: flex; gap: 36px; }
+.demo-compare figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.demo-compare figcaption { font-size: 17px; font-weight: var(--weight-medium); color: var(--text); }
+.demo-compare .demo-strip-plot { width: 380px; height: 200px; }
+
+/* A plain caption at the bottom of the screen. */
+.demo-caption {
+  position: fixed; left: 50%; bottom: 56px; z-index: 40; transform: translateX(-50%);
+  padding: 12px 22px; border-radius: var(--radius-pill);
+  font-family: var(--font); font-size: 22px; font-weight: var(--weight-medium); color: var(--text); white-space: nowrap;
+  pointer-events: none; user-select: none;
+}
+
+/* 2D diagrams (stage.tsx): one 1920×1080 SVG per element. Data marks use the dataviz blue; text uses text tokens. */
+.demo-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; --bar: #2370cd; }
+:root[data-theme="dark"] .demo-svg { --bar: #519ced; }
+.demo-svg text { font-family: var(--font); fill: var(--text); }
+.demo-svg .axis { font-size: 20px; font-weight: var(--weight-medium); fill: var(--text-2); }
+.demo-svg .axis.strong { fill: var(--text); }
+.demo-svg .tick { font-size: 16px; fill: var(--text-3); font-variant-numeric: tabular-nums; }
+.demo-svg .tick.strong { font-size: 19px; font-weight: var(--weight-medium); fill: var(--text-2); }
+.demo-svg .count { font-size: 76px; font-weight: var(--weight-semibold); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
+.demo-svg .value { font-size: 26px; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--bg); stroke-width: 8px; stroke-linejoin: round; }
+.demo-svg .block-title { font-size: 26px; font-weight: var(--weight-semibold); }
+.demo-svg .frame { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.demo-svg .cut { fill: none; stroke: var(--bg); stroke-width: 1; opacity: 0.6; }
+.demo-svg .cut.patch { stroke-width: 4; opacity: 1; }
+.demo-svg .span { fill: var(--wall); }
+.demo-svg .badge { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.demo-svg .badge-text { font-size: 20px; font-weight: var(--weight-semibold); fill: var(--accent); }
+.demo-svg .block { fill: var(--surface-solid); stroke: var(--border-strong); stroke-width: 1.5; }
+.demo-svg .block.accent { stroke: var(--accent); stroke-width: 2.5; }
+.demo-svg .arrow, .demo-svg .link { fill: none; stroke: var(--text-3); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.demo-svg .token, .demo-svg .bar, .demo-svg .bar-shape { fill: var(--bar); }
+.demo-svg .bar.quiet { opacity: 0.35; }
+.demo-svg .arc { fill: none; stroke: var(--accent); stroke-width: 2.5; opacity: 0.65; }
+.demo-svg .track { fill: var(--surface-sunken); stroke: var(--border); }
+.demo-svg .grid { stroke: var(--border); stroke-width: 1; }
+.demo-svg .baseline { fill: none; stroke: var(--text-2); stroke-width: 2.5; stroke-dasharray: 10 8; }
+.demo-svg .node { fill: var(--surface-solid); stroke: var(--accent); stroke-width: 3; }

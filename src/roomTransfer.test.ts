@@ -29,3 +29,15 @@ test('comparison excludes field probe links and does not manufacture metrics for
   assert.equal(summary.strongestGainDb, null)
   assert.deepEqual(linkSummary({ backend: 'Sionna RT', paths: [] }), { pathCount: 0, earliestDelayNs: null, strongestGainDb: null })
 })
+
+test('moving a multi-piece wall keeps its pieces on the floor and its doorway open from the floor', () => {
+  const moved = moveToNewSpace(makeScene('changed-room')).objects.wall
+  const wallBottom = moved.position[1] - moved.dimensions[1] / 2
+  assert.ok(Math.abs(wallBottom) < 1e-9, 'wall still stands on the floor')
+  for (const seg of moved.segments ?? []) {
+    const bottom = moved.position[1] + seg.position[1] - seg.dimensions[1] / 2
+    const full = Math.abs(seg.dimensions[1] - moved.dimensions[1]) < 1e-9
+    if (full) assert.ok(Math.abs(bottom) < 1e-9, 'full-height pieces stay on the floor')
+    else assert.ok(bottom > 2, 'the lintel stays above a door-height opening')
+  }
+})

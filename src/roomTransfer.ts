@@ -24,6 +24,13 @@ export function moveToNewSpace(source: SceneConfig): SceneConfig {
   const wall = target.objects.wall
   const oldHeight = wall.dimensions[1]
   wall.dimensions = [wall.dimensions[0] * 1.25, oldHeight + 0.3, wall.dimensions[2] * 1.15]
+  // Multi-piece walls scale the same way. Heights stretch upward from the floor by one factor f, which in the wall's
+  // frame (origin at its centre, bottom on the floor) means every y position and height scales by f.
+  const f = (oldHeight + 0.3) / oldHeight
+  wall.segments = wall.segments?.map(seg => ({
+    position: [seg.position[0] * 1.25, seg.position[1] * f, seg.position[2] * 1.15],
+    dimensions: [seg.dimensions[0] * 1.25, seg.dimensions[1] * f, seg.dimensions[2] * 1.15],
+  }))
   wall.position[1] += 0.15 // Preserve the bottom of a vertical wall.
   return target
 }

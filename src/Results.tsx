@@ -1,35 +1,114 @@
 import { useEffect, useState } from 'react'
-import { CircleHelp, FlaskConical } from 'lucide-react'
-
-type Split = { id: string; label: string; accuracy: number; macroF1: number; weightedF1: number; majorityBaseline: number; samples: number; confusionMatrix: string }
-type Benchmark = { status: string; dataset: string; model: string; provenance: string; bestEpoch: number; splits: Split[]; scope: string; caveats: string[] }
-const percent = (value: number) => `${(value * 100).toFixed(1)}%`
+import InfoTip from './ui/InfoTip'
+import Surface from './ui/Surface'
+import AccuracyChart from './charts/AccuracyChart'
+import ActivityTable from './charts/ActivityTable'
+import TrainingChart from './charts/TrainingChart'
+import { percent, type Benchmark } from './charts/types'
+import './results.css'
 
 export default function Results() {
   const [result, setResult] = useState<Benchmark | null>(null)
   const [error, setError] = useState(false)
-  const [selected, setSelected] = useState('test_cross_env')
-  useEffect(() => { fetch('/results/benchmark.json').then(r => { if (!r.ok) throw Error('Results unavailable'); return r.json() }).then(data => { if (data.status !== 'imported' || !data.splits?.length) throw Error('No imported run'); setResult(data) }).catch(() => setError(true)) }, [])
-  const split = result?.splits.find(s => s.id === selected)
-  return <section className="results-page">
-    <div className="eyebrow">EXPERIMENT REGISTER / 001</div><h1>Learning works. Transfer is the risk.</h1>
-    <p className="results-intro">The 3D view explains the sensing setup. This separate Kaggle experiment tests whether activity recognition transfers across environments, devices and people.</p>
-    {!result ? <div className="result-card" role="status">{error ? 'Saved results could not be loaded. No metrics are available.' : 'Loading saved Kaggle results…'}</div> : <>
-      <div className="result-card"><div className="result-heading"><FlaskConical size={25}/><div><h2>{result.dataset} · five-class activity recognition</h2><p>{result.model} · 30 epochs · seed 42 · best reported epoch {result.bestEpoch}</p></div><span className="status neutral">Saved Kaggle run</span></div>
-        <p>{result.provenance}</p>
-        <div className="benchmark-bars" role="img" aria-label="Accuracy comparison across four saved test splits">{result.splits.map(s => <div className="benchmark-bar" key={s.id}><span>{s.label}</span><div><i style={{ width: percent(s.accuracy) }}/></div><strong>{percent(s.accuracy)}</strong></div>)}</div>
-        <div className="notice"><CircleHelp size={17}/><span>New-environment accuracy drops {((result.splits[0].accuracy - result.splits[1].accuracy) * 100).toFixed(1)} percentage points. All three transfer splits score below an always-walking baseline calculated from their class counts. Prioritize evaluation and transfer before adding product features.</span></div>
-        <div className="benchmark-table-wrap"><table className="benchmark-table"><caption>Saved test metrics · F1 scores shown as percentages</caption><thead><tr><th>Split</th><th>Accuracy</th><th>Macro-F1</th><th>Weighted F1</th><th>Always walking</th><th>Samples</th></tr></thead><tbody>{result.splits.map(s => <tr key={s.id}><th scope="row">{s.label}</th><td>{percent(s.accuracy)}</td><td>{percent(s.macroF1)}</td><td>{percent(s.weightedF1)}</td><td>{percent(s.majorityBaseline)}</td><td>{s.samples.toLocaleString('en-US')}</td></tr>)}</tbody></table></div>
-        <p>Walking accounts for about half the samples. Macro-F1 gives each activity equal weight; the original exported “f1_score” is weighted by class support. The always-walking baseline is a diagnostic computed from each report, not another trained model.</p>
-        <div className="notice"><CircleHelp size={17}/><span>{result.scope}</span></div>
-        <a className="artifact-link" href="/results/benchmark.json" download>Download metrics & provenance</a>
-      </div>
-      <div className="result-card"><h2>Training and errors</h2><p>Training improves over 30 epochs, but that does not establish transfer. The summary selects epoch 28; exported validation metrics appear to come from epoch 30.</p><img className="benchmark-image" src="/results/training_results.png" alt="Saved Kaggle training and validation loss and accuracy curves over 30 epochs"/>
-        <label className="field-label" htmlFor="confusion-split">Inspect a saved confusion matrix</label><div className="select-wrap"><select id="confusion-split" value={selected} onChange={e => setSelected(e.target.value)}>{result.splits.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></div>
-        {split && <img className="benchmark-image confusion-image" src={split.confusionMatrix} alt={`${split.label} confusion matrix from the saved Kaggle run`}/>}
-        <details className="benchmark-caveats"><summary>Evidence limits & reproducibility gaps</summary><ul>{result.caveats.map(c => <li key={c}>{c}</li>)}</ul></details>
-      </div>
-    </>}
-    <div className="result-bottom"><h3>Why this MVP stack?</h3><p>React + Three.js make room geometry and radio placement interactive. A separate Kaggle notebook reuses the CSI-Bench supervised transformer runner to get an initial learning and transfer result quickly. The transformer is a sequence-model baseline, not evidence that it is the best architecture. Optional FastAPI + Sionna explores static propagation. Static result files keep the demo independent of GPU services, accounts and a database.</p><h3>What comes next, in order?</h3><ol><li>Audit split grouping and preprocessing; pin code, data and environment versions; align checkpoint and reports.</li><li>Compare a simple baseline and the transformer across several seeds using macro-F1 and held-out environments.</li><li>Test one transfer intervention with a matched baseline and a new untouched evaluation split. Consider normalization, augmentation, then pretraining if evidence supports it.</li><li>Validate actual through-wall hardware captures and latency before adding live inference or deployment.</li></ol></div>
+  const [matrix, setMatrix] = useState('test')
+
+  useEffect(() => {
+    let live = true
+    fetch('/results/benchmark.json')
+      .then(r => { if (!r.ok) throw Error('Results unavailable'); return r.json() })
+      .then((data: Benchmark) => {
+        if (data.status !== 'imported' || !data.splits?.length || !data.history?.length) throw Error('No imported run')
+        if (live) setResult(data)
+      })
+      .catch(() => { if (live) setError(true) })
+    return () => { live = false }
+  }, [])
+
+  const shown = result?.splits.find(s => s.id === matrix) ?? result?.splits[0]
+  const newRooms = result?.splits.find(s => s.id === 'test_cross_env')
+  const sitting = newRooms?.activities.find(a => a.id === 'seated-breathing')
+  const best = result?.history.find(h => h.epoch === result.bestEpoch)
+
+  return <section className="results" aria-labelledby="results-title">
+    <div className="results-inner">
+      <header className="results-head tip-anchor">
+        <div className="results-titlebar">
+          <h1 id="results-title">Results</h1>
+          {result && <InfoTip label="About these numbers" placement="below">
+            <span className="tip-line">Data: CSI-Bench. Model: a transformer trained from scratch.</span>
+            {result.notes.map(note => <span key={note} className="tip-line">{note}</span>)}
+          </InfoTip>}
+        </div>
+        <p className="results-lead">A model trained on Wi-Fi signals to recognise five activities, tested in conditions it has and hasn't seen.</p>
+      </header>
+
+      {!result ? <p className="results-status" role="status">{error ? 'The results could not be loaded.' : 'Loading results…'}</p> : <>
+        <Surface className="results-card">
+          <div className="results-card-head tip-anchor">
+            <div className="results-titlebar">
+              <h2>Accuracy</h2>
+              <InfoTip label="About accuracy" placement="below">
+                Share of test samples labelled correctly. Walking is about half of every test set, so always
+                answering “walking” already scores about 51%.
+              </InfoTip>
+            </div>
+            <p>Strong in conditions it has seen. In new ones, worse than always guessing “walking”.</p>
+          </div>
+          <AccuracyChart splits={result.splits}/>
+        </Surface>
+
+        <Surface className="results-card">
+          <div className="results-card-head tip-anchor">
+            <div className="results-titlebar">
+              <h2>By activity</h2>
+              <InfoTip label="About the activity numbers" placement="below">
+                Share of each activity's test samples the model labelled correctly. Hover a number for the count.
+              </InfoTip>
+            </div>
+            {sitting && <p>
+              In new rooms, “{sitting.label}” is recognised <span className="num">{Math.round(sitting.recall * 100)}%</span> of
+              the time (<span className="num">{sitting.correct}</span> of <span className="num">{sitting.support}</span>).
+            </p>}
+          </div>
+          <ActivityTable splits={result.splits}/>
+        </Surface>
+
+        <Surface className="results-card">
+          <div className="results-card-head tip-anchor">
+            <div className="results-titlebar">
+              <h2>Training</h2>
+              <InfoTip label="About training" placement="below">
+                <span className="tip-line">It was still improving when training stopped after {result.run.epochs} epochs, so longer training would likely help.</span>
+                <span className="tip-line">Validation data comes from the same rooms as training, so it can't show the drop in new rooms.</span>
+                {best && <span className="tip-line">Best checkpoint: epoch {best.epoch} ({percent(best.valAccuracy)} validation).</span>}
+              </InfoTip>
+            </div>
+            <p>Accuracy after each pass through the training data.</p>
+          </div>
+          <TrainingChart history={result.history}/>
+        </Surface>
+
+        <Surface className="results-card results-details-card"><details className="results-details">
+          <summary>Confusion matrices</summary>
+          <div className="results-details-body">
+            <p>Rows are the true activity, columns are what the model guessed.</p>
+            <div className="results-field">
+              <label htmlFor="confusion-matrix">Confusion matrix</label>
+              <span className="results-select">
+                <select id="confusion-matrix" value={shown?.id} onChange={e => setMatrix(e.target.value)}>
+                  {result.splits.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+                </select>
+              </span>
+            </div>
+            {shown && <div className="results-matrix">
+              <img src={shown.confusionMatrix} width={1000} height={800} loading="lazy"
+                alt={`Confusion matrix for ${shown.label.toLowerCase()}: true activity in rows, predicted activity in columns.`}/>
+            </div>}
+          </div>
+        </details></Surface>
+      </>}
+
+      <p className="results-next"><strong>Next:</strong> the same model, first pretrained on unlabeled Wi-Fi data. Training now.</p>
+    </div>
   </section>
 }
