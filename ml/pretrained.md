@@ -26,6 +26,12 @@ how the 30 epochs are spent.
 - **Fewer labeled epochs, same validation accuracy.** The pretrained model's best validation accuracy was 85.4% at
   fine-tuning epoch 19, versus 84.6% at epoch 28 from scratch.
 
+**Why no gain in new rooms (our best guess, not yet tested).** Pretraining only saw the training split, so the same
+rooms as the labelled data, and most of the CSI signal comes from the room itself. Filling in hidden parts mostly teaches
+the model those rooms; nothing in the objective rewards ignoring the room, so 10 epochs on a few rooms can't make it
+room-independent. This is the argument for the next steps: pretrain on many more rooms, and adapt with a few labelled
+examples from each new room. The −2.1 points are also within the ~2-point swing between neighbouring epochs.
+
 ### By activity (recall: how often each activity was recognised)
 
 | Activity | Seen | New people | New rooms | New devices |

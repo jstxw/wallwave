@@ -40,6 +40,8 @@ Accuracy is the share of 5-second clips labelled correctly, on each of CSI-Bench
 - Pretraining helped a little with new people and new devices and hurt a little in new rooms. With one run each, small gaps may be noise.
 - Pretraining used about 21,000 clips. Published Wi-Fi studies pretrain on over a million.
 
+> **Why didn't pretraining help in new rooms?** Our best guess, not yet tested: pretraining only saw the same rooms as the labelled training data, and most of the CSI signal comes from the room itself. So learning to fill in hidden parts mostly teaches the model *those* rooms; nothing in it teaches the model to ignore the room. Ten epochs on a few rooms can't make it room-independent. That's the case for our plan: pretrain on many more rooms, and adapt with a few examples from each new room (domain adaptation). The 2.1-point drop is also within the ~2-point swing we saw between neighbouring epochs, so it may be noise.
+
 Full write-ups: [trained from scratch](ml/trained_from_scratch.md) and [pretrained](ml/pretrained.md). Notebooks: [trained_from_scratch.ipynb](ml/trained_from_scratch.ipynb) and [pretrained.ipynb](ml/pretrained.ipynb). Raw outputs are in [ml/runs/](ml/runs/). Both ran on a free Kaggle T4, about 7 GPU-hours in total.
 
 ## Next
